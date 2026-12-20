@@ -40,6 +40,7 @@
   D.LARGE_PDF_RELEASE_BYTES =
     (isLowRamDevice ? 40 : 100) * 1024 * 1024; // Release PDF.js handle earlier on <=4 GB devices
   D.THUMBNAIL_CONCURRENCY = isConstrainedDevice ? 1 : 2; // Single worker on dual-core/low-RAM devices
+  D.MAIN_THREAD_BUDGET_MS = 24; // Stay comfortably under web.dev's 50ms Long Task threshold
   D.HIGH_SPEED_SCROLL_THRESHOLD = 0.5; // px / ms velocity threshold
   D.SCROLL_BUFFER_MS = 200; // 200ms buffer for high-speed scrolling
 
@@ -195,6 +196,19 @@
     const avail = max - ext.length - 3;
     if (avail <= 4) return name.slice(0, max - 3) + "…";
     return nameWithout.slice(0, avail) + "…" + ext;
+  };
+
+  // web.dev recommended main-thread yield: uses scheduler.yield() when available
+  // to preserve continuation priority, with setTimeout(0) fallback otherwise.
+  D.yieldToMain = function () {
+    if (
+      typeof globalThis !== "undefined" &&
+      globalThis.scheduler &&
+      typeof globalThis.scheduler.yield === "function"
+    ) {
+      return globalThis.scheduler.yield();
+    }
+    return new Promise((resolve) => setTimeout(resolve, 0));
   };
 
   D.yieldToFrame = function () {

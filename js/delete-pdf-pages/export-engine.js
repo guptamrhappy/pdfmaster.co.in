@@ -7,9 +7,9 @@
 
   const D = window.PDFDeletePages;
 
-  // Iterative (recursion-free) mark-and-sweep garbage collector for pdf-lib contexts.
+  // Iterative (recursion-free), time-budgeted mark-and-sweep GC for pdf-lib contexts.
   // Removes orphaned page nodes, images, content streams, and unshared resources after removePage().
-  D.pruneUnreachableObjects = function (pdfDoc, deletedPageRefs) {
+  D.pruneUnreachableObjects = async function (pdfDoc, deletedPageRefs) {
     const { PDFName, PDFDict, PDFArray, PDFStream, PDFRef, PDFNull } = PDFLib;
     const context = pdfDoc && pdfDoc.context;
     if (
@@ -26,6 +26,18 @@
     ) {
       return 0;
     }
+
+    const nowFn =
+      typeof performance !== "undefined" && typeof performance.now === "function"
+        ? () => performance.now()
+        : () => Date.now();
+    const budgetMs = D.MAIN_THREAD_BUDGET_MS || 24;
+    const yieldFn =
+      typeof D.yieldToMain === "function"
+        ? D.yieldToMain
+        : () => new Promise((r) => setTimeout(r, 0));
+    let lastYield = nowFn();
+    let ops = 0;
 
     // Remove top-level AcroForm field widgets that live directly on deleted pages
     // so their appearance streams (/AP) are also eligible for garbage collection.
@@ -100,6 +112,12 @@
       } else if (cur instanceof PDFStream) {
         enqueue(cur.dict);
       }
+
+      // Check elapsed budget only every 64 nodes (near-zero overhead, avoids >50ms Long Tasks)
+      if ((++ops & 63) === 0 && nowFn() - lastYield >= budgetMs) {
+        await yieldFn();
+        lastYield = nowFn();
+      }
     }
 
     if (reachable.size === 0) return 0;
@@ -111,6 +129,10 @@
       if (!reachable.has(ref.tag)) {
         context.delete(ref);
         removedCount++;
+      }
+      if ((i & 255) === 255 && nowFn() - lastYield >= budgetMs) {
+        await yieldFn();
+        lastYield = nowFn();
       }
     }
     return removedCount;
@@ -232,18 +254,21 @@
         60,
         `Unlinking ${totalToDelete} page nodes from document catalog…`,
       );
-      await new Promise((r) => setTimeout(r, 10));
+      await D.yieldToMain();
 
-      // 3. In-place catalog leaf-node unlinking
+      // 3. In-place catalog leaf-node unlinking with time-budgeted yielding (~24ms chunks)
+      const budgetMs = D.MAIN_THREAD_BUDGET_MS || 24;
+      let lastYield = performance.now();
       for (let i = 0; i < totalToDelete; i++) {
         pdfDoc.removePage(toDeleteDesc[i]);
-        if (i % 25 === 0) {
-          const pct = 60 + Math.round((i / totalToDelete) * 15);
+        if (performance.now() - lastYield >= budgetMs) {
+          const pct = 60 + Math.round(((i + 1) / totalToDelete) * 15);
           D.updateLoadingProgress(
             pct,
             `Deleted ${i + 1} of ${totalToDelete} pages…`,
           );
-          await new Promise((r) => setTimeout(r, 0));
+          await D.yieldToMain();
+          lastYield = performance.now();
         }
       }
 
@@ -252,13 +277,13 @@
         78,
         "Removing orphaned page data & optimizing file size…",
       );
-      await new Promise((r) => setTimeout(r, 10));
-      D.pruneUnreachableObjects(pdfDoc, deletedPageRefs);
+      await D.yieldToMain();
+      await D.pruneUnreachableObjects(pdfDoc, deletedPageRefs);
 
       // 5. Serialize with compressed object streams & XRef stream
       // (PDFStream objects like images/content streams are NOT re-buffered into ObjStm!)
       D.updateLoadingProgress(86, "Finalizing and serializing PDF structure…");
-      await new Promise((r) => setTimeout(r, 15));
+      await D.yieldToMain();
 
       let outputBytes = await pdfDoc.save({
         useObjectStreams: true,
