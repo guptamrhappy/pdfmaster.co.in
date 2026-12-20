@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v148";
+const CACHE_VERSION = "v149";
 
 const CACHE_PREFIX = "pdfmaster-";
 
@@ -86,6 +86,7 @@ const PRECACHE_URLS = [
   "/manifest.json",
   "/blog/css/convert-handwritten-notes.css",
   "/blog/css/how-pdfmaster-keeps-your-documents-private.css",
+  "/blog/css/how-to-add-page-numbers-to-pdf-without-cover-page.css",
   "/blog/css/how-to-add-watermark-to-pdf-online-free.css",
   "/blog/css/how-to-convert-pdf-to-image-online-free.css",
   "/blog/css/on-device-pdf-tools-vs-cloud-pdf-sites.css",
@@ -94,6 +95,7 @@ const PRECACHE_URLS = [
   "/blog/css/photo-to-pdf-mobile-guide.css",
   "/blog/js/convert-handwritten-notes.js",
   "/blog/js/how-pdfmaster-keeps-your-documents-private.js",
+  "/blog/js/how-to-add-page-numbers-to-pdf-without-cover-page.js",
   "/blog/js/how-to-add-watermark-to-pdf-online-free.js",
   "/blog/js/how-to-convert-pdf-to-image-online-free.js",
   "/blog/js/on-device-pdf-tools-vs-cloud-pdf-sites.js",
