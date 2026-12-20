@@ -52,9 +52,17 @@
     }
   };
 
+  D.cancelScheduledDBSave = function () {
+    if (D.runtime.dbSaveTimer) {
+      clearTimeout(D.runtime.dbSaveTimer);
+      D.runtime.dbSaveTimer = null;
+    }
+  };
+
   D.scheduleDBSave = function () {
-    if (D.runtime.dbSaveTimer) clearTimeout(D.runtime.dbSaveTimer);
+    D.cancelScheduledDBSave();
     D.runtime.dbSaveTimer = setTimeout(() => {
+      D.runtime.dbSaveTimer = null;
       D.saveSessionToDB();
     }, 300);
   };
@@ -154,11 +162,17 @@
   };
 
   D.clearSessionFromDB = async function () {
+    D.cancelScheduledDBSave();
     try {
       const db = await D.openDB();
       const tx = db.transaction(["settings", "delete_data"], "readwrite");
       tx.objectStore("settings").clear();
       tx.objectStore("delete_data").clear();
+      await new Promise((res, rej) => {
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+        tx.onabort = () => rej(tx.error);
+      });
       D.updateRecoveryBadge(false);
     } catch (err) {
       console.warn("IndexedDB clear failed:", err);

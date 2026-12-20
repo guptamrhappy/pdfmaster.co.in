@@ -140,6 +140,10 @@
     }
 
     const deleteStartTime = performance.now();
+    if (D.dom.deletePdfBtn) {
+      D.dom.deletePdfBtn.disabled = true;
+      D.dom.deletePdfBtn.blur();
+    }
     D.enterDedicatedRenderMode();
 
     D.showLoadingModal(
@@ -191,9 +195,13 @@
       D.updateLoadingProgress(45, "Loading PDF catalog…");
       await new Promise((r) => setTimeout(r, 20));
 
-      // Use Fast (1500) instead of Infinity so progress UI stays responsive at nearly identical speed
-      const parseSpeed =
-        PDFLib.ParseSpeeds && PDFLib.ParseSpeeds.Fast
+      // Use Fast (1500) on standard hardware, Medium (500) on older/low-RAM hardware
+      // so the progress spinner keeps updating smoothly during large PDF parses.
+      const parseSpeed = D.IS_CONSTRAINED_DEVICE
+        ? PDFLib.ParseSpeeds && PDFLib.ParseSpeeds.Medium
+          ? PDFLib.ParseSpeeds.Medium
+          : 500
+        : PDFLib.ParseSpeeds && PDFLib.ParseSpeeds.Fast
           ? PDFLib.ParseSpeeds.Fast
           : 1500;
       let pdfDoc = await PDFLib.PDFDocument.load(srcBuffer, {
@@ -254,7 +262,7 @@
 
       let outputBytes = await pdfDoc.save({
         useObjectStreams: true,
-        objectsPerTick: 150,
+        objectsPerTick: D.IS_CONSTRAINED_DEVICE ? 80 : 150,
       });
 
       // Release PDFDocument AST immediately
@@ -328,6 +336,7 @@
       );
     } finally {
       D.exitDedicatedRenderMode();
+      D.updateSummary();
     }
   };
 })();

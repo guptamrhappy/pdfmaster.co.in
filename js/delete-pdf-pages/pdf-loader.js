@@ -93,6 +93,19 @@
 
   D.destroyCurrentDoc = function () {
     const R = D.runtime;
+    D.cancelScheduledDBSave();
+    if (R.idlePersistHandle !== null) {
+      if (
+        R.idlePersistIsIdleCallback &&
+        typeof window.cancelIdleCallback === "function"
+      ) {
+        window.cancelIdleCallback(R.idlePersistHandle);
+      } else {
+        clearTimeout(R.idlePersistHandle);
+      }
+      R.idlePersistHandle = null;
+      R.idlePersistIsIdleCallback = false;
+    }
     if (R.scrollSettleTimer) {
       clearTimeout(R.scrollSettleTimer);
       R.scrollSettleTimer = null;
@@ -136,6 +149,8 @@
       D.state.currentBlobUrl = null;
     }
 
+    R.lastGeneratedBlob = null;
+    R.lastGeneratedName = "";
     D.state.currentBlob = null;
     D.state.hasPersistedBlob = false;
   };
@@ -175,10 +190,7 @@
     D.clearInspectCache();
 
     // 3. Halt background persistence & scroll timers
-    if (R.dbSaveTimer) {
-      clearTimeout(R.dbSaveTimer);
-      R.dbSaveTimer = null;
-    }
+    D.cancelScheduledDBSave();
     if (R.scrollSettleTimer) {
       clearTimeout(R.scrollSettleTimer);
       R.scrollSettleTimer = null;
@@ -247,15 +259,27 @@
     await D.loadPdfFromBlob(file, file.name);
 
     // Persist File/Blob to IndexedDB only when system is completely idle
+    const targetBlob = D.state.currentBlob;
+    const targetName = D.state.fileName;
     const idlePersist = () => {
-      if (!D.state.hasPersistedBlob && D.state.currentBlob) {
-        D.persistBlobToDB(D.state.currentBlob, D.state.fileName);
+      D.runtime.idlePersistHandle = null;
+      D.runtime.idlePersistIsIdleCallback = false;
+      if (
+        targetBlob &&
+        D.state.currentBlob === targetBlob &&
+        !D.state.hasPersistedBlob
+      ) {
+        D.persistBlobToDB(targetBlob, targetName);
       }
     };
     if (window.requestIdleCallback) {
-      window.requestIdleCallback(idlePersist, { timeout: 4000 });
+      D.runtime.idlePersistIsIdleCallback = true;
+      D.runtime.idlePersistHandle = window.requestIdleCallback(idlePersist, {
+        timeout: 4000,
+      });
     } else {
-      setTimeout(idlePersist, 2000);
+      D.runtime.idlePersistIsIdleCallback = false;
+      D.runtime.idlePersistHandle = setTimeout(idlePersist, 2000);
     }
   };
 
@@ -293,6 +317,16 @@
       if (D.state.totalPages === 0) {
         throw new Error("This PDF contains 0 pages or is damaged.");
       }
+
+      // Sanitize restored deletion indices so corrupt/stale DB entries cannot skew page counts
+      const validDeleted = new Set();
+      D.state.deletedPages.forEach((p) => {
+        const n = Number(p);
+        if (Number.isInteger(n) && n >= 1 && n <= D.state.totalPages) {
+          validDeleted.add(n);
+        }
+      });
+      D.state.deletedPages = validDeleted;
 
       D.updateLoadingProgress(80, "Building document workspace…");
       await new Promise((r) => setTimeout(r, 20));

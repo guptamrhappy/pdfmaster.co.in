@@ -107,6 +107,19 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    const active = document.activeElement;
+    const tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      (active && active.isContentEditable)
+    ) {
+      return;
+    }
+
+    if (D.state.isDedicatedRendering) return;
+
     if (
       (e.ctrlKey || e.metaKey) &&
       e.key.toLowerCase() === "z" &&
@@ -324,6 +337,7 @@
       dom.pagesGrid.innerHTML = "";
 
       dom.fileInput.value = "";
+      if (dom.rangeInput) dom.rangeInput.value = "";
       D.clearSessionFromDB();
       D.showToast("Reset workspace for a new file.", "info");
     };

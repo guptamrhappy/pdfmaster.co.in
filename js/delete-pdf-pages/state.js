@@ -23,9 +23,23 @@
   D.DB_VERSION = 1;
   D.THEME_KEY = "pdfmaster-theme";
   D.PDFJS_RANGE_CHUNK_SIZE = 262144; // 256 KB chunks (4× fewer worker round-trips than 64 KB)
-  D.DOC_CLEANUP_INTERVAL = 32; // Preserve shared font/image cache between periodic PDF.js cleanups
-  D.LARGE_PDF_RELEASE_BYTES = 100 * 1024 * 1024; // >100 MB: release PDF.js handle during export
-  D.THUMBNAIL_CONCURRENCY = 2; // Render up to 2 thumbnails concurrently without starving UI
+  // Adaptive hardware limits so older/low-RAM devices stay smooth without stalling
+  const hwCores =
+    typeof navigator !== "undefined" && navigator.hardwareConcurrency
+      ? navigator.hardwareConcurrency
+      : 4;
+  const hwMemory =
+    typeof navigator !== "undefined" && navigator.deviceMemory
+      ? navigator.deviceMemory
+      : 4;
+  const isConstrainedDevice = hwCores <= 2 || hwMemory <= 2;
+  const isLowRamDevice = hwMemory <= 4;
+
+  D.IS_CONSTRAINED_DEVICE = isConstrainedDevice;
+  D.DOC_CLEANUP_INTERVAL = isConstrainedDevice ? 12 : 32; // Earlier cache release on low-RAM hardware
+  D.LARGE_PDF_RELEASE_BYTES =
+    (isLowRamDevice ? 40 : 100) * 1024 * 1024; // Release PDF.js handle earlier on <=4 GB devices
+  D.THUMBNAIL_CONCURRENCY = isConstrainedDevice ? 1 : 2; // Single worker on dual-core/low-RAM devices
   D.HIGH_SPEED_SCROLL_THRESHOLD = 0.5; // px / ms velocity threshold
   D.SCROLL_BUFFER_MS = 200; // 200ms buffer for high-speed scrolling
 
@@ -53,6 +67,8 @@
   D.runtime = {
     dbPromise: null,
     dbSaveTimer: null,
+    idlePersistHandle: null,
+    idlePersistIsIdleCallback: false,
     toastTimer: null,
     summaryRAF: null,
     thumbnailObserver: null,
