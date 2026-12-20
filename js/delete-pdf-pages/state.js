@@ -23,9 +23,24 @@
   D.DB_VERSION = 1;
   D.THEME_KEY = "pdfmaster-theme";
   D.PDFJS_RANGE_CHUNK_SIZE = 262144; // 256 KB chunks (4× fewer worker round-trips than 64 KB)
-  D.DOC_CLEANUP_INTERVAL = 32; // Preserve shared font/image cache between periodic PDF.js cleanups
-  D.LARGE_PDF_RELEASE_BYTES = 100 * 1024 * 1024; // >100 MB: release PDF.js handle during export
-  D.THUMBNAIL_CONCURRENCY = 2; // Render up to 2 thumbnails concurrently without starving UI
+  // Adaptive hardware limits so older/low-RAM devices stay smooth without stalling
+  const hwCores =
+    typeof navigator !== "undefined" && navigator.hardwareConcurrency
+      ? navigator.hardwareConcurrency
+      : 4;
+  const hwMemory =
+    typeof navigator !== "undefined" && navigator.deviceMemory
+      ? navigator.deviceMemory
+      : 4;
+  const isConstrainedDevice = hwCores <= 2 || hwMemory <= 2;
+  const isLowRamDevice = hwMemory <= 4;
+
+  D.IS_CONSTRAINED_DEVICE = isConstrainedDevice;
+  D.DOC_CLEANUP_INTERVAL = isConstrainedDevice ? 12 : 32; // Earlier cache release on low-RAM hardware
+  D.LARGE_PDF_RELEASE_BYTES =
+    (isLowRamDevice ? 40 : 100) * 1024 * 1024; // Release PDF.js handle earlier on <=4 GB devices
+  D.THUMBNAIL_CONCURRENCY = isConstrainedDevice ? 1 : 2; // Single worker on dual-core/low-RAM devices
+  D.MAIN_THREAD_BUDGET_MS = 24; // Stay comfortably under web.dev's 50ms Long Task threshold
   D.HIGH_SPEED_SCROLL_THRESHOLD = 0.5; // px / ms velocity threshold
   D.SCROLL_BUFFER_MS = 200; // 200ms buffer for high-speed scrolling
 
@@ -53,6 +68,8 @@
   D.runtime = {
     dbPromise: null,
     dbSaveTimer: null,
+    idlePersistHandle: null,
+    idlePersistIsIdleCallback: false,
     toastTimer: null,
     summaryRAF: null,
     thumbnailObserver: null,
@@ -66,6 +83,7 @@
     inspectCache: new Map(), // Fast LRU preview cache: pageNum -> objectUrl (or dataUrl fallback)
     thumbnailObjectUrls: new Set(), // Tracked for guaranteed URL.revokeObjectURL cleanup
     inFlightPages: new Set(), // Pages currently being rasterized by active workers
+    pdfJsOpenPromise: null, // In-flight deduplication promise for lazy PDF.js reopening
     pageCards: [], // 1-based lookup array: pageCards[pageNum] -> { card, body, btn, label }
     scrollSettleTimer: null,
     isHighSpeedScrolling: false,
@@ -85,7 +103,6 @@
     workspace: document.getElementById("workspace"),
     fileNameEl: document.getElementById("fileName"),
     fileSizeEl: document.getElementById("fileSize"),
-    ramBadgeEl: document.getElementById("ramBadge"),
     changeFileBtn: document.getElementById("changeFileBtn"),
     resetAllBtn: document.getElementById("resetAllBtn"),
 
@@ -122,7 +139,16 @@
     loadingBarFill: document.getElementById("loadingBarFill"),
     loadingStatusText: document.getElementById("loadingStatusText"),
     loadingPct: document.getElementById("loadingPct"),
-    loadingModeTag: document.getElementById("loadingModeTag"),
+
+    // Recovery Banner (above upload zone)
+    recoveryBanner: document.getElementById("recoveryBanner"),
+    recoveryBannerMeta: document.getElementById("recoveryBannerMeta"),
+    recoveryBannerRestoreBtn: document.getElementById(
+      "recoveryBannerRestoreBtn",
+    ),
+    recoveryBannerDiscardBtn: document.getElementById(
+      "recoveryBannerDiscardBtn",
+    ),
 
     // Modal: Page Inspector
     inspectModalOverlay: document.getElementById("inspectModalOverlay"),
@@ -178,6 +204,19 @@
     const avail = max - ext.length - 3;
     if (avail <= 4) return name.slice(0, max - 3) + "…";
     return nameWithout.slice(0, avail) + "…" + ext;
+  };
+
+  // web.dev recommended main-thread yield: uses scheduler.yield() when available
+  // to preserve continuation priority, with setTimeout(0) fallback otherwise.
+  D.yieldToMain = function () {
+    if (
+      typeof globalThis !== "undefined" &&
+      globalThis.scheduler &&
+      typeof globalThis.scheduler.yield === "function"
+    ) {
+      return globalThis.scheduler.yield();
+    }
+    return new Promise((resolve) => setTimeout(resolve, 0));
   };
 
   D.yieldToFrame = function () {

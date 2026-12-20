@@ -168,13 +168,90 @@
     return "Desktop";
   }
 
+  // Cached async Brave detection (Brave hides itself from navigator.userAgent)
+  let cachedIsBrave = null;
+  try {
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.brave &&
+      typeof navigator.brave.isBrave === "function"
+    ) {
+      navigator.brave
+        .isBrave()
+        .then((res) => {
+          cachedIsBrave = !!res;
+        })
+        .catch(() => {
+          cachedIsBrave = false;
+        });
+    } else {
+      cachedIsBrave = false;
+    }
+  } catch (_) {
+    cachedIsBrave = false;
+  }
+
   function getBrowserName() {
+    if (cachedIsBrave === true) return "Brave";
+
+    // Check Chromium Client Hints brands first (catches Brave, Vivaldi, Edge, Opera, etc.)
+    let hasChromiumBrand = false;
+    let hasGoogleChromeBrand = false;
+    try {
+      const brands =
+        typeof navigator !== "undefined" &&
+        navigator.userAgentData &&
+        Array.isArray(navigator.userAgentData.brands)
+          ? navigator.userAgentData.brands
+          : null;
+      if (brands) {
+        for (let i = 0; i < brands.length; i++) {
+          const b = String((brands[i] && brands[i].brand) || "");
+          if (/brave/i.test(b)) return "Brave";
+          if (/microsoft edge/i.test(b)) return "Edge";
+          if (/opera gx/i.test(b)) return "Opera GX";
+          if (/opera/i.test(b)) return "Opera";
+          if (/vivaldi/i.test(b)) return "Vivaldi";
+          if (/samsung internet/i.test(b)) return "Samsung Internet";
+          if (/yandex/i.test(b)) return "Yandex";
+          if (/duckduckgo/i.test(b)) return "DuckDuckGo";
+          if (/uc browser/i.test(b)) return "UC Browser";
+          if (/whale/i.test(b)) return "Whale";
+          if (/qihoo|360/i.test(b)) return "360 Browser";
+          if (/google chrome/i.test(b)) hasGoogleChromeBrand = true;
+          if (/^chromium$/i.test(b.trim())) hasChromiumBrand = true;
+        }
+      }
+    } catch (_) {}
+
+    // Check specific UA tokens BEFORE generic Chrome/ and Safari/
     const ua = navigator.userAgent || "";
-    if (ua.includes("Firefox/")) return "Firefox";
-    if (ua.includes("Edg/")) return "Edge";
+    if (ua.includes("Firefox/") || ua.includes("FxiOS/")) return "Firefox";
+    if (ua.includes("Edg/") || ua.includes("EdgA/") || ua.includes("EdgiOS/"))
+      return "Edge";
+    if (
+      ua.includes("OPR/") ||
+      ua.includes("Opera/") ||
+      ua.includes("OPiOS/") ||
+      ua.includes("OPT/")
+    )
+      return "Opera";
+    if (ua.includes("Vivaldi/")) return "Vivaldi";
+    if (ua.includes("SamsungBrowser/")) return "Samsung Internet";
+    if (ua.includes("DuckDuckGo/") || ua.includes("Ddg/")) return "DuckDuckGo";
+    if (ua.includes("YaBrowser/")) return "Yandex";
+    if (ua.includes("UCBrowser/") || ua.includes("UCWEB/")) return "UC Browser";
+    if (ua.includes("MiuiBrowser/")) return "Mi Browser";
+    if (ua.includes("HuaweiBrowser/")) return "Huawei Browser";
+    if (ua.includes("Silk/")) return "Silk";
+    if (ua.includes("QQBrowser/")) return "QQ Browser";
+    if (ua.includes("Puffin/")) return "Puffin";
+    if (ua.includes("Whale/")) return "Whale";
+    if (ua.includes("Electron/")) return "Electron";
+    if (ua.includes("CriOS/")) return "Chrome";
+    if (hasChromiumBrand && !hasGoogleChromeBrand) return "Unknown Browser";
     if (ua.includes("Chrome/")) return "Chrome";
     if (ua.includes("Safari/")) return "Safari";
-    if (ua.includes("Opera/") || ua.includes("OPR/")) return "Opera";
     return "Unknown Browser";
   }
 

@@ -194,9 +194,16 @@
       return;
     }
 
-    const matchedPages = D.parseRangeString(raw, D.state.totalPages);
+    const { pages: matchedPages, invalid } = D.parseRangeDetailed(
+      raw,
+      D.state.totalPages,
+    );
     if (!matchedPages.length) {
-      D.showToast("No valid page numbers found in the range.", "error");
+      const sample = invalid.length ? ` (${invalid.slice(0, 3).join(", ")})` : "";
+      D.showToast(
+        `No valid page numbers found in the range${sample}.`,
+        "error",
+      );
       return;
     }
 
@@ -212,39 +219,75 @@
     D.updateAllCardVisuals();
     D.scheduleDBSave();
     rangeInput.value = "";
-    D.showToast(
-      `Marked ${matchedPages.length} page(s) for deletion. (${newlyMarked} newly added)`,
-      "success",
-    );
+    if (invalid.length > 0) {
+      const sample = invalid.slice(0, 3).join(", ");
+      const more = invalid.length > 3 ? ` +${invalid.length - 3} more` : "";
+      D.showToast(
+        `Marked ${matchedPages.length} page(s) (${newlyMarked} new). Ignored invalid: ${sample}${more}.`,
+        "warning",
+        5000,
+      );
+    } else {
+      D.showToast(
+        `Marked ${matchedPages.length} page(s) for deletion. (${newlyMarked} newly added)`,
+        "success",
+      );
+    }
   };
 
-  D.parseRangeString = function (str, maxPages) {
+  D.parseRangeDetailed = function (str, maxPages) {
     const pages = new Set();
-    const parts = str.split(",");
+    const invalid = [];
+    const parts = String(str || "").split(",");
 
-    parts.forEach((part) => {
-      const clean = part.trim();
-      if (!clean) return;
+    for (let idx = 0; idx < parts.length; idx++) {
+      const clean = parts[idx].trim();
+      if (!clean) continue;
 
-      if (clean.includes("-")) {
-        const [startStr, endStr] = clean.split("-").map((s) => s.trim());
-        const start = parseInt(startStr, 10);
-        const end = parseInt(endStr, 10);
-        if (!isNaN(start) && !isNaN(end)) {
-          const from = Math.max(1, Math.min(start, end));
-          const to = Math.min(maxPages, Math.max(start, end));
+      const singleMatch = clean.match(/^(\d+)$/);
+      if (singleMatch) {
+        const p = Number(singleMatch[1]);
+        if (Number.isInteger(p) && p >= 1 && p <= maxPages) {
+          pages.add(p);
+        } else {
+          invalid.push(clean);
+        }
+        continue;
+      }
+
+      const rangeMatch = clean.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (rangeMatch) {
+        const start = Number(rangeMatch[1]);
+        const end = Number(rangeMatch[2]);
+        if (
+          Number.isInteger(start) &&
+          Number.isInteger(end) &&
+          start >= 1 &&
+          end >= 1 &&
+          start <= maxPages &&
+          end <= maxPages
+        ) {
+          const from = Math.min(start, end);
+          const to = Math.max(start, end);
           for (let i = from; i <= to; i++) {
             pages.add(i);
           }
+        } else {
+          invalid.push(clean);
         }
-      } else {
-        const p = parseInt(clean, 10);
-        if (!isNaN(p) && p >= 1 && p <= maxPages) {
-          pages.add(p);
-        }
+        continue;
       }
-    });
 
-    return Array.from(pages).sort((a, b) => a - b);
+      invalid.push(clean);
+    }
+
+    return {
+      pages: Array.from(pages).sort((a, b) => a - b),
+      invalid,
+    };
+  };
+
+  D.parseRangeString = function (str, maxPages) {
+    return D.parseRangeDetailed(str, maxPages).pages;
   };
 })();

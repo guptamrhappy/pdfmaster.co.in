@@ -74,13 +74,38 @@
   };
 
   D.ensurePdfJsDocOpen = async function () {
+    const R = D.runtime;
     if (D.state.pdfJsDoc) return D.state.pdfJsDoc;
     if (!D.state.currentBlob) return null;
+
+    if (R.pdfJsOpenPromise) return R.pdfJsOpenPromise;
+
+    const targetBlob = D.state.currentBlob;
     if (!D.state.currentBlobUrl) {
-      D.state.currentBlobUrl = URL.createObjectURL(D.state.currentBlob);
+      D.state.currentBlobUrl = URL.createObjectURL(targetBlob);
     }
-    D.state.pdfJsDoc = await D.openPdfJsDocument(D.state.currentBlobUrl);
-    return D.state.pdfJsDoc;
+    const targetUrl = D.state.currentBlobUrl;
+
+    const openPromise = D.openPdfJsDocument(targetUrl)
+      .then((doc) => {
+        // Guard against reset or file switch while PDF.js was reopening
+        if (D.state.currentBlob !== targetBlob || D.state.isDedicatedRendering) {
+          try {
+            doc.destroy();
+          } catch (e) {}
+          return null;
+        }
+        D.state.pdfJsDoc = doc;
+        return doc;
+      })
+      .finally(() => {
+        if (R.pdfJsOpenPromise === openPromise) {
+          R.pdfJsOpenPromise = null;
+        }
+      });
+
+    R.pdfJsOpenPromise = openPromise;
+    return openPromise;
   };
 
   D.stopThumbnailQueue = function () {
@@ -93,6 +118,19 @@
 
   D.destroyCurrentDoc = function () {
     const R = D.runtime;
+    D.cancelScheduledDBSave();
+    if (R.idlePersistHandle !== null) {
+      if (
+        R.idlePersistIsIdleCallback &&
+        typeof window.cancelIdleCallback === "function"
+      ) {
+        window.cancelIdleCallback(R.idlePersistHandle);
+      } else {
+        clearTimeout(R.idlePersistHandle);
+      }
+      R.idlePersistHandle = null;
+      R.idlePersistIsIdleCallback = false;
+    }
     if (R.scrollSettleTimer) {
       clearTimeout(R.scrollSettleTimer);
       R.scrollSettleTimer = null;
@@ -105,6 +143,7 @@
     }
     R.renderQueue.length = 0;
     D.stopThumbnailQueue();
+    R.pdfJsOpenPromise = null;
     R.pagesRenderedSinceCleanup = 0;
 
     if (R.currentInspectRenderTask) {
@@ -136,6 +175,8 @@
       D.state.currentBlobUrl = null;
     }
 
+    R.lastGeneratedBlob = null;
+    R.lastGeneratedName = "";
     D.state.currentBlob = null;
     D.state.hasPersistedBlob = false;
   };
@@ -154,6 +195,7 @@
     }
     R.renderQueue.length = 0;
     D.stopThumbnailQueue();
+    R.pdfJsOpenPromise = null;
     R.pagesRenderedSinceCleanup = 0;
 
     // 2. Immediately stop any preview / inspector tasks & clear cache
@@ -175,10 +217,7 @@
     D.clearInspectCache();
 
     // 3. Halt background persistence & scroll timers
-    if (R.dbSaveTimer) {
-      clearTimeout(R.dbSaveTimer);
-      R.dbSaveTimer = null;
-    }
+    D.cancelScheduledDBSave();
     if (R.scrollSettleTimer) {
       clearTimeout(R.scrollSettleTimer);
       R.scrollSettleTimer = null;
@@ -247,15 +286,27 @@
     await D.loadPdfFromBlob(file, file.name);
 
     // Persist File/Blob to IndexedDB only when system is completely idle
+    const targetBlob = D.state.currentBlob;
+    const targetName = D.state.fileName;
     const idlePersist = () => {
-      if (!D.state.hasPersistedBlob && D.state.currentBlob) {
-        D.persistBlobToDB(D.state.currentBlob, D.state.fileName);
+      D.runtime.idlePersistHandle = null;
+      D.runtime.idlePersistIsIdleCallback = false;
+      if (
+        targetBlob &&
+        D.state.currentBlob === targetBlob &&
+        !D.state.hasPersistedBlob
+      ) {
+        D.persistBlobToDB(targetBlob, targetName);
       }
     };
     if (window.requestIdleCallback) {
-      window.requestIdleCallback(idlePersist, { timeout: 4000 });
+      D.runtime.idlePersistIsIdleCallback = true;
+      D.runtime.idlePersistHandle = window.requestIdleCallback(idlePersist, {
+        timeout: 4000,
+      });
     } else {
-      setTimeout(idlePersist, 2000);
+      D.runtime.idlePersistIsIdleCallback = false;
+      D.runtime.idlePersistHandle = setTimeout(idlePersist, 2000);
     }
   };
 
@@ -277,9 +328,9 @@
     D.showLoadingModal(
       true,
       "Opening PDF Document…",
-      `Reading "${D.truncateFilename(fileName, 28)}" (${D.fmtBytes(blob.size)})…`,
+      `Reading "${D.truncateFilename(fileName, 16)}" (${D.fmtBytes(blob.size)})…`,
       25,
-      "⚡ Low-RAM Streaming Mode Active",
+      "Opening PDF…",
     );
 
     try {
@@ -294,10 +345,21 @@
         throw new Error("This PDF contains 0 pages or is damaged.");
       }
 
+      // Sanitize restored deletion indices so corrupt/stale DB entries cannot skew page counts
+      const validDeleted = new Set();
+      D.state.deletedPages.forEach((p) => {
+        const n = Number(p);
+        if (Number.isInteger(n) && n >= 1 && n <= D.state.totalPages) {
+          validDeleted.add(n);
+        }
+      });
+      D.state.deletedPages = validDeleted;
+
       D.updateLoadingProgress(80, "Building document workspace…");
       await new Promise((r) => setTimeout(r, 20));
 
       D.updateFileInfo();
+      D.updateRecoveryBanner(null);
       uploadZone.style.display = "none";
       workspace.classList.add("active");
       if (resultsCard) resultsCard.classList.remove("active");
@@ -310,7 +372,9 @@
       D.updateHistoryButtons();
       D.scheduleDBSave();
 
-      D.showToast(`Loaded "${fileName}" (${D.state.totalPages} pages)`);
+      D.showToast(
+        `Loaded "${D.truncateFilename(fileName, 16)}" (${D.state.totalPages} pages)`,
+      );
     } catch (err) {
       D.showLoadingModal(false);
       console.error(err);
@@ -323,16 +387,10 @@
   };
 
   D.updateFileInfo = function () {
-    const { fileNameEl, fileSizeEl, ramBadgeEl } = D.dom;
+    const { fileNameEl, fileSizeEl } = D.dom;
     if (fileNameEl) fileNameEl.textContent = D.state.fileName;
     if (fileSizeEl) {
       fileSizeEl.innerHTML = `<span>${D.fmtBytes(D.state.fileSize)}</span> · <span id="totalCount">${D.state.totalPages}</span> total pages`;
-    }
-    if (ramBadgeEl) {
-      ramBadgeEl.className = "badge-low-ram";
-      ramBadgeEl.textContent = "⚡ Low-RAM Active";
-      ramBadgeEl.title =
-        "Low-RAM Architecture Active: Blob streaming & virtualized on-demand thumbnail rendering.";
     }
   };
 })();

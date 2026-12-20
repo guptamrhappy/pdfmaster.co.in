@@ -78,7 +78,49 @@
   D.onScrollSettled = function () {
     const R = D.runtime;
     R.isHighSpeedScrolling = false;
-    if (!D.dom.pagesGrid || !D.state.pdfJsDoc || D.state.isDedicatedRendering) {
+    if (!D.dom.pagesGrid || D.state.isDedicatedRendering) {
+      return;
+    }
+
+    // Fast path when PDF.js handle was released after a large export:
+    // reopen lazily ONLY if an unrendered card is actually in or near the viewport.
+    if (!D.state.pdfJsDoc) {
+      if (
+        !D.state.currentBlob ||
+        !D.dom.workspace ||
+        !D.dom.workspace.classList.contains("active") ||
+        R.pdfJsOpenPromise
+      ) {
+        return;
+      }
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      let needsReopen = false;
+      for (let p = 1; p < R.pageCards.length; p++) {
+        const ref = R.pageCards[p];
+        if (!ref || !ref.card || ref.card.dataset.rendered === "true") continue;
+        const prio = D.getCardViewportPriority(ref.card, vh, vw);
+        if (prio.tier <= 1) {
+          needsReopen = true;
+          break;
+        }
+      }
+      if (needsReopen) {
+        const targetBlob = D.state.currentBlob;
+        D.ensurePdfJsDocOpen()
+          .then((doc) => {
+            if (
+              doc &&
+              !D.state.isDedicatedRendering &&
+              D.state.currentBlob === targetBlob
+            ) {
+              D.resumeUnrenderedThumbnails();
+            }
+          })
+          .catch((err) => {
+            console.warn("Could not lazily reopen PDF preview handle:", err);
+          });
+      }
       return;
     }
 
@@ -120,7 +162,13 @@
 
   D.handleWindowScroll = function () {
     const R = D.runtime;
-    if (!D.state.pdfJsDoc || !D.dom.pagesGrid) return;
+    if (
+      (!D.state.pdfJsDoc && !D.state.currentBlob) ||
+      D.state.isDedicatedRendering ||
+      !D.dom.pagesGrid
+    ) {
+      return;
+    }
 
     const now = performance.now();
     const dt = Math.max(1, now - R.lastScrollTime);

@@ -52,9 +52,17 @@
     }
   };
 
+  D.cancelScheduledDBSave = function () {
+    if (D.runtime.dbSaveTimer) {
+      clearTimeout(D.runtime.dbSaveTimer);
+      D.runtime.dbSaveTimer = null;
+    }
+  };
+
   D.scheduleDBSave = function () {
-    if (D.runtime.dbSaveTimer) clearTimeout(D.runtime.dbSaveTimer);
+    D.cancelScheduledDBSave();
     D.runtime.dbSaveTimer = setTimeout(() => {
+      D.runtime.dbSaveTimer = null;
       D.saveSessionToDB();
     }, 300);
   };
@@ -138,7 +146,7 @@
 
       if (isManual) {
         D.showToast(
-          `Restored "${D.state.fileName}" with ${D.state.deletedPages.size} page(s) marked for deletion!`,
+          `Restored "${D.truncateFilename(D.state.fileName, 16)}" (${D.state.deletedPages.size} marked)`,
           "success",
         );
       }
@@ -154,11 +162,17 @@
   };
 
   D.clearSessionFromDB = async function () {
+    D.cancelScheduledDBSave();
     try {
       const db = await D.openDB();
       const tx = db.transaction(["settings", "delete_data"], "readwrite");
       tx.objectStore("settings").clear();
       tx.objectStore("delete_data").clear();
+      await new Promise((res, rej) => {
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+        tx.onabort = () => rej(tx.error);
+      });
       D.updateRecoveryBadge(false);
     } catch (err) {
       console.warn("IndexedDB clear failed:", err);
@@ -168,20 +182,49 @@
   D.checkStoredSessionAvailable = async function (notifyOnFound = false) {
     try {
       const db = await D.openDB();
-      const tx = db.transaction(["delete_data"], "readonly");
-      const req = tx.objectStore("delete_data").get("file");
-      const data = await new Promise((res) => {
-        req.onsuccess = () => res(req.result);
-        req.onerror = () => res(null);
-      });
+      const tx = db.transaction(["delete_data", "settings"], "readonly");
+      const dataReq = tx.objectStore("delete_data").get("file");
+      const sessionReq = tx.objectStore("settings").get("session");
+      const [data, session] = await Promise.all([
+        new Promise((res) => {
+          dataReq.onsuccess = () => res(dataReq.result);
+          dataReq.onerror = () => res(null);
+        }),
+        new Promise((res) => {
+          sessionReq.onsuccess = () => res(sessionReq.result);
+          sessionReq.onerror = () => res(null);
+        }),
+      ]);
 
       const hasData = !!(data && (data.blob || data.bytes));
       D.updateRecoveryBadge(hasData);
 
+      if (hasData) {
+        const name = data.fileName || "PDF document";
+        const fileSize =
+          data.fileSize || (data.blob ? data.blob.size : 0) || 0;
+        const deletedCount =
+          session && Array.isArray(session.deletedPages)
+            ? session.deletedPages.length
+            : 0;
+        const totalPages =
+          session && typeof session.totalPages === "number"
+            ? session.totalPages
+            : 0;
+        D.updateRecoveryBanner({
+          fileName: name,
+          fileSize,
+          totalPages,
+          deletedCount,
+        });
+      } else {
+        D.updateRecoveryBanner(null);
+      }
+
       if (hasData && notifyOnFound && !D.state.pdfJsDoc) {
         const name = data.fileName || "PDF document";
         D.showToast(
-          `Previous session ("${D.truncateFilename(name, 22)}") is available.`,
+          `Unsaved "${D.truncateFilename(name, 14)}" ready.`,
           "info",
           8000,
           () => D.loadSessionFromDB(true),
@@ -191,13 +234,40 @@
       return hasData;
     } catch {
       D.updateRecoveryBadge(false);
+      D.updateRecoveryBanner(null);
       return false;
     }
+  };
+
+  D.updateRecoveryBanner = function (info) {
+    const { recoveryBanner, recoveryBannerMeta } = D.dom;
+    if (!recoveryBanner) return;
+    if (!info) {
+      recoveryBanner.hidden = true;
+      return;
+    }
+    if (recoveryBannerMeta) {
+      const parts = [D.truncateFilename(info.fileName || "document.pdf", 22)];
+      if (info.fileSize > 0) parts.push(D.fmtBytes(info.fileSize));
+      if (info.totalPages > 0) {
+        parts.push(
+          `${info.totalPages} page${info.totalPages !== 1 ? "s" : ""}`,
+        );
+      }
+      if (info.deletedCount > 0) {
+        parts.push(`${info.deletedCount} marked`);
+      }
+      recoveryBannerMeta.textContent = parts.join(" · ");
+    }
+    recoveryBanner.hidden = false;
   };
 
   D.updateRecoveryBadge = function (hasData) {
     if (D.dom.recoveryBadge) {
       D.dom.recoveryBadge.style.display = hasData ? "block" : "none";
+    }
+    if (!hasData) {
+      D.updateRecoveryBanner(null);
     }
   };
 })();

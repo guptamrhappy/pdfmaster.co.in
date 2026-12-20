@@ -119,14 +119,95 @@
     return "Desktop";
   }
 
+  // Cached async Brave detection (Brave hides itself from navigator.userAgent)
+  var cachedIsBrave = null;
+  try {
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.brave &&
+      typeof navigator.brave.isBrave === "function"
+    ) {
+      navigator.brave
+        .isBrave()
+        .then(function (res) {
+          cachedIsBrave = !!res;
+        })
+        .catch(function () {
+          cachedIsBrave = false;
+        });
+    } else {
+      cachedIsBrave = false;
+    }
+  } catch (_) {
+    cachedIsBrave = false;
+  }
+
   function getBrowserName() {
+    if (cachedIsBrave === true) return "Brave";
+
+    var hasChromiumBrand = false;
+    var hasGoogleChromeBrand = false;
+    try {
+      var brands =
+        typeof navigator !== "undefined" &&
+        navigator.userAgentData &&
+        Array.isArray(navigator.userAgentData.brands)
+          ? navigator.userAgentData.brands
+          : null;
+      if (brands) {
+        for (var i = 0; i < brands.length; i++) {
+          var b = String((brands[i] && brands[i].brand) || "");
+          if (/brave/i.test(b)) return "Brave";
+          if (/microsoft edge/i.test(b)) return "Edge";
+          if (/opera gx/i.test(b)) return "Opera GX";
+          if (/opera/i.test(b)) return "Opera";
+          if (/vivaldi/i.test(b)) return "Vivaldi";
+          if (/samsung internet/i.test(b)) return "Samsung Internet";
+          if (/yandex/i.test(b)) return "Yandex";
+          if (/duckduckgo/i.test(b)) return "DuckDuckGo";
+          if (/uc browser/i.test(b)) return "UC Browser";
+          if (/whale/i.test(b)) return "Whale";
+          if (/qihoo|360/i.test(b)) return "360 Browser";
+          if (/google chrome/i.test(b)) hasGoogleChromeBrand = true;
+          if (/^chromium$/i.test(b.trim())) hasChromiumBrand = true;
+        }
+      }
+    } catch (_) {}
+
     var ua = navigator.userAgent || "";
-    if (ua.indexOf("Firefox/") !== -1) return "Firefox";
-    if (ua.indexOf("Edg/") !== -1) return "Edge";
+    if (ua.indexOf("Firefox/") !== -1 || ua.indexOf("FxiOS/") !== -1)
+      return "Firefox";
+    if (
+      ua.indexOf("Edg/") !== -1 ||
+      ua.indexOf("EdgA/") !== -1 ||
+      ua.indexOf("EdgiOS/") !== -1
+    )
+      return "Edge";
+    if (
+      ua.indexOf("OPR/") !== -1 ||
+      ua.indexOf("Opera/") !== -1 ||
+      ua.indexOf("OPiOS/") !== -1 ||
+      ua.indexOf("OPT/") !== -1
+    )
+      return "Opera";
+    if (ua.indexOf("Vivaldi/") !== -1) return "Vivaldi";
+    if (ua.indexOf("SamsungBrowser/") !== -1) return "Samsung Internet";
+    if (ua.indexOf("DuckDuckGo/") !== -1 || ua.indexOf("Ddg/") !== -1)
+      return "DuckDuckGo";
+    if (ua.indexOf("YaBrowser/") !== -1) return "Yandex";
+    if (ua.indexOf("UCBrowser/") !== -1 || ua.indexOf("UCWEB/") !== -1)
+      return "UC Browser";
+    if (ua.indexOf("MiuiBrowser/") !== -1) return "Mi Browser";
+    if (ua.indexOf("HuaweiBrowser/") !== -1) return "Huawei Browser";
+    if (ua.indexOf("Silk/") !== -1) return "Silk";
+    if (ua.indexOf("QQBrowser/") !== -1) return "QQ Browser";
+    if (ua.indexOf("Puffin/") !== -1) return "Puffin";
+    if (ua.indexOf("Whale/") !== -1) return "Whale";
+    if (ua.indexOf("Electron/") !== -1) return "Electron";
+    if (ua.indexOf("CriOS/") !== -1) return "Chrome";
+    if (hasChromiumBrand && !hasGoogleChromeBrand) return "Unknown Browser";
     if (ua.indexOf("Chrome/") !== -1) return "Chrome";
     if (ua.indexOf("Safari/") !== -1) return "Safari";
-    if (ua.indexOf("Opera/") !== -1 || ua.indexOf("OPR/") !== -1)
-      return "Opera";
     return "Unknown Browser";
   }
 

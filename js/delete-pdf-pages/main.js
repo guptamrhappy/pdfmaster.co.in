@@ -10,10 +10,21 @@
   // 1. Initialize global UI shell (theme, side menu, back-to-top, FAQ)
   D.initUiShell();
 
-  // 2. Session recovery button
+  // 2. Session recovery button & inline banner above upload zone
   if (dom.recoveryBtn) {
     dom.recoveryBtn.addEventListener("click", () => {
       D.loadSessionFromDB(true);
+    });
+  }
+  if (dom.recoveryBannerRestoreBtn) {
+    dom.recoveryBannerRestoreBtn.addEventListener("click", () => {
+      D.loadSessionFromDB(true);
+    });
+  }
+  if (dom.recoveryBannerDiscardBtn) {
+    dom.recoveryBannerDiscardBtn.addEventListener("click", async () => {
+      await D.clearSessionFromDB();
+      D.showToast("Saved session discarded.", "info");
     });
   }
 
@@ -57,7 +68,13 @@
   window.addEventListener(
     "resize",
     () => {
-      if (!D.state.pdfJsDoc || !dom.pagesGrid) return;
+      if (
+        (!D.state.pdfJsDoc && !D.state.currentBlob) ||
+        D.state.isDedicatedRendering ||
+        !dom.pagesGrid
+      ) {
+        return;
+      }
       clearTimeout(D.runtime.scrollSettleTimer);
       D.runtime.scrollSettleTimer = setTimeout(D.onScrollSettled, 150);
     },
@@ -107,6 +124,19 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    const active = document.activeElement;
+    const tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      (active && active.isContentEditable)
+    ) {
+      return;
+    }
+
+    if (D.state.isDedicatedRendering) return;
+
     if (
       (e.ctrlKey || e.metaKey) &&
       e.key.toLowerCase() === "z" &&
@@ -289,7 +319,10 @@
           D.runtime.lastGeneratedBlob,
           D.runtime.lastGeneratedName,
         );
-        D.showToast(`Downloading "${D.runtime.lastGeneratedName}"…`, "info");
+        D.showToast(
+          `Downloading "${D.truncateFilename(D.runtime.lastGeneratedName, 16)}"…`,
+          "info",
+        );
       }
     });
   }
@@ -324,6 +357,7 @@
       dom.pagesGrid.innerHTML = "";
 
       dom.fileInput.value = "";
+      if (dom.rangeInput) dom.rangeInput.value = "";
       D.clearSessionFromDB();
       D.showToast("Reset workspace for a new file.", "info");
     };
