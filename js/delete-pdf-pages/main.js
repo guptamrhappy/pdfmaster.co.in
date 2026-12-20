@@ -10,10 +10,21 @@
   // 1. Initialize global UI shell (theme, side menu, back-to-top, FAQ)
   D.initUiShell();
 
-  // 2. Session recovery button
+  // 2. Session recovery button & inline banner above upload zone
   if (dom.recoveryBtn) {
     dom.recoveryBtn.addEventListener("click", () => {
       D.loadSessionFromDB(true);
+    });
+  }
+  if (dom.recoveryBannerRestoreBtn) {
+    dom.recoveryBannerRestoreBtn.addEventListener("click", () => {
+      D.loadSessionFromDB(true);
+    });
+  }
+  if (dom.recoveryBannerDiscardBtn) {
+    dom.recoveryBannerDiscardBtn.addEventListener("click", async () => {
+      await D.clearSessionFromDB();
+      D.showToast("Saved session discarded.", "info");
     });
   }
 
@@ -308,7 +319,10 @@
           D.runtime.lastGeneratedBlob,
           D.runtime.lastGeneratedName,
         );
-        D.showToast(`Downloading "${D.runtime.lastGeneratedName}"…`, "info");
+        D.showToast(
+          `Downloading "${D.truncateFilename(D.runtime.lastGeneratedName, 16)}"…`,
+          "info",
+        );
       }
     });
   }

@@ -146,7 +146,6 @@
     title = "Processing…",
     sub = "",
     pct = 0,
-    modeText = "",
     statusText = "Starting…",
   ) {
     const {
@@ -156,7 +155,6 @@
       loadingStatusText,
       loadingPct,
       loadingBarFill,
-      loadingModeTag,
     } = D.dom;
     if (!loadingModalOverlay) return;
     if (show) {
@@ -165,14 +163,6 @@
       if (loadingStatusText) loadingStatusText.textContent = statusText;
       if (loadingPct) loadingPct.textContent = `${Math.round(pct)}%`;
       if (loadingBarFill) loadingBarFill.style.width = `${Math.round(pct)}%`;
-      if (loadingModeTag) {
-        if (modeText) {
-          loadingModeTag.textContent = modeText;
-          loadingModeTag.style.display = "inline-block";
-        } else {
-          loadingModeTag.style.display = "none";
-        }
-      }
       loadingModalOverlay.classList.add("open");
     } else {
       loadingModalOverlay.classList.remove("open");

@@ -103,7 +103,6 @@
     workspace: document.getElementById("workspace"),
     fileNameEl: document.getElementById("fileName"),
     fileSizeEl: document.getElementById("fileSize"),
-    ramBadgeEl: document.getElementById("ramBadge"),
     changeFileBtn: document.getElementById("changeFileBtn"),
     resetAllBtn: document.getElementById("resetAllBtn"),
 
@@ -140,7 +139,16 @@
     loadingBarFill: document.getElementById("loadingBarFill"),
     loadingStatusText: document.getElementById("loadingStatusText"),
     loadingPct: document.getElementById("loadingPct"),
-    loadingModeTag: document.getElementById("loadingModeTag"),
+
+    // Recovery Banner (above upload zone)
+    recoveryBanner: document.getElementById("recoveryBanner"),
+    recoveryBannerMeta: document.getElementById("recoveryBannerMeta"),
+    recoveryBannerRestoreBtn: document.getElementById(
+      "recoveryBannerRestoreBtn",
+    ),
+    recoveryBannerDiscardBtn: document.getElementById(
+      "recoveryBannerDiscardBtn",
+    ),
 
     // Modal: Page Inspector
     inspectModalOverlay: document.getElementById("inspectModalOverlay"),

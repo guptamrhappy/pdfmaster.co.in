@@ -102,7 +102,7 @@
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="/css/brand-colors.css" />
-    <link rel="stylesheet" href="/css/delete-pdf-pages.css?v=32" />
+    <link rel="stylesheet" href="/css/delete-pdf-pages.css?v=33" />
     <link rel="stylesheet" href="/css/related-tools.css"/>
 
     <meta name="mobile-web-app-capable" content="yes" />
@@ -748,6 +748,56 @@
     <!-- ════════════════════════ TOOL SECTION ════════════════════════ -->
     <main id="tool" class="tool-section">
       <div class="container">
+        <!-- Unsaved Session Recovery Banner (shown when IndexedDB has a saved document) -->
+        <div
+          class="recovery-banner"
+          id="recoveryBanner"
+          role="region"
+          aria-label="Recover unsaved document"
+          hidden
+        >
+          <div class="recovery-banner__left">
+            <div class="recovery-banner__icon" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+            </div>
+            <div class="recovery-banner__text">
+              <div class="recovery-banner__title">Unsaved document found</div>
+              <div class="recovery-banner__meta" id="recoveryBannerMeta">
+                Restore your previous PDF and page selection.
+              </div>
+            </div>
+          </div>
+          <div class="recovery-banner__actions">
+            <button
+              type="button"
+              class="btn-primary recovery-banner__btn"
+              id="recoveryBannerRestoreBtn"
+            >
+              Restore Document
+            </button>
+            <button
+              type="button"
+              class="btn-secondary recovery-banner__btn"
+              id="recoveryBannerDiscardBtn"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+
         <!-- Upload Dropzone -->
         <div
           class="upload-zone"
@@ -836,7 +886,6 @@
                   <span>0 KB</span> · <span id="totalCount">0</span> pages
                 </div>
               </div>
-              <span class="badge-ram" id="ramBadge">🚀 RAM Fast</span>
             </div>
             <div class="file-info-bar__actions">
               <button
@@ -1237,11 +1286,6 @@
           <span id="loadingStatusText">Working…</span>
           <span id="loadingPct" style="font-weight: 700">0%</span>
         </div>
-        <span
-          class="loading-mode-tag"
-          id="loadingModeTag"
-          style="display: none"
-        ></span>
       </div>
     </div>
 

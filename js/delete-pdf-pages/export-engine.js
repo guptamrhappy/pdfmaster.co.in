@@ -173,7 +173,6 @@
       "Deleting Pages & Generating PDF…",
       "Please wait while we remove the selected pages and optimize your PDF…",
       15,
-      "⚡ 100% Dedicated Render Mode",
       "Preparing document…",
     );
     // Guarantee the browser paints the modal + spinning indicator before heavy work starts
@@ -346,7 +345,7 @@
       } else {
         D.downloadBlob(outBlob, D.runtime.lastGeneratedName);
         D.showToast(
-          `Success! Deleted ${delCount} page(s) and downloaded "${D.runtime.lastGeneratedName}"`,
+          `Success! Deleted ${delCount} page(s) and downloaded "${D.truncateFilename(D.runtime.lastGeneratedName, 16)}"`,
           "success",
           5000,
         );

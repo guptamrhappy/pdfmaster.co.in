@@ -328,9 +328,9 @@
     D.showLoadingModal(
       true,
       "Opening PDF Document…",
-      `Reading "${D.truncateFilename(fileName, 28)}" (${D.fmtBytes(blob.size)})…`,
+      `Reading "${D.truncateFilename(fileName, 16)}" (${D.fmtBytes(blob.size)})…`,
       25,
-      "⚡ Low-RAM Streaming Mode Active",
+      "Opening PDF…",
     );
 
     try {
@@ -359,6 +359,7 @@
       await new Promise((r) => setTimeout(r, 20));
 
       D.updateFileInfo();
+      D.updateRecoveryBanner(null);
       uploadZone.style.display = "none";
       workspace.classList.add("active");
       if (resultsCard) resultsCard.classList.remove("active");
@@ -371,7 +372,9 @@
       D.updateHistoryButtons();
       D.scheduleDBSave();
 
-      D.showToast(`Loaded "${fileName}" (${D.state.totalPages} pages)`);
+      D.showToast(
+        `Loaded "${D.truncateFilename(fileName, 16)}" (${D.state.totalPages} pages)`,
+      );
     } catch (err) {
       D.showLoadingModal(false);
       console.error(err);
@@ -384,16 +387,10 @@
   };
 
   D.updateFileInfo = function () {
-    const { fileNameEl, fileSizeEl, ramBadgeEl } = D.dom;
+    const { fileNameEl, fileSizeEl } = D.dom;
     if (fileNameEl) fileNameEl.textContent = D.state.fileName;
     if (fileSizeEl) {
       fileSizeEl.innerHTML = `<span>${D.fmtBytes(D.state.fileSize)}</span> · <span id="totalCount">${D.state.totalPages}</span> total pages`;
-    }
-    if (ramBadgeEl) {
-      ramBadgeEl.className = "badge-low-ram";
-      ramBadgeEl.textContent = "⚡ Low-RAM Active";
-      ramBadgeEl.title =
-        "Low-RAM Architecture Active: Blob streaming & virtualized on-demand thumbnail rendering.";
     }
   };
 })();
