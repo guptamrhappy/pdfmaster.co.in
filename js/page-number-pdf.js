@@ -237,14 +237,14 @@
   //  MOBILE SIDEBAR MENU
   // =============================================
   function openSideMenu() {
-    if (sideMenu) sideMenu.classList.add("active");
-    if (sideOverlay) sideOverlay.classList.add("active");
+    if (sideMenu) sideMenu.classList.add("open");
+    if (sideOverlay) sideOverlay.classList.add("open");
     document.body.style.overflow = "hidden";
   }
 
   function closeSideMenu() {
-    if (sideMenu) sideMenu.classList.remove("active");
-    if (sideOverlay) sideOverlay.classList.remove("active");
+    if (sideMenu) sideMenu.classList.remove("open");
+    if (sideOverlay) sideOverlay.classList.remove("open");
     document.body.style.overflow = "";
   }
 
