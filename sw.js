@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v139";
+const CACHE_VERSION = "v141";
 
 const CACHE_PREFIX = "pdfmaster-";
 
@@ -179,7 +179,15 @@ const PRECACHE_URLS = [
   "/js/compress-pdf.js",
   "/js/contact.js",
   "/js/conversion-tracker.js",
-  "/js/delete-pdf-pages.js",
+  "/js/delete-pdf-pages/state.js",
+  "/js/delete-pdf-pages/ui-shell.js",
+  "/js/delete-pdf-pages/storage.js",
+  "/js/delete-pdf-pages/pdf-loader.js",
+  "/js/delete-pdf-pages/thumbnails.js",
+  "/js/delete-pdf-pages/selection.js",
+  "/js/delete-pdf-pages/inspector.js",
+  "/js/delete-pdf-pages/export-engine.js",
+  "/js/delete-pdf-pages/main.js",
   "/js/faq.js",
   "/js/happy-gupta-founder-of-pdfmaster.js",
   "/js/index.js",

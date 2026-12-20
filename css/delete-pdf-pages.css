@@ -1008,6 +1008,8 @@ ul {
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--card-shadow);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px auto 310px;
   transition:
     transform 0.2s ease,
     border-color 0.2s ease,
@@ -1015,6 +1017,14 @@ ul {
   display: flex;
   flex-direction: column;
   user-select: none;
+}
+
+.pages-grid.grid-sm .page-card {
+  contain-intrinsic-size: auto 130px auto 255px;
+}
+
+.pages-grid.grid-lg .page-card {
+  contain-intrinsic-size: auto 220px auto 380px;
 }
 
 .page-card:hover {
@@ -1189,6 +1199,18 @@ ul {
   background: var(--primary-btn-hover);
 }
 
+.page-action-btn .icon-restore {
+  display: none;
+}
+
+.page-card.deleted .page-action-btn .icon-del {
+  display: none;
+}
+
+.page-card.deleted .page-action-btn .icon-restore {
+  display: inline-block;
+}
+
 /* Page Card Filter Hidden */
 .page-card.filter-hidden {
   display: none !important;
@@ -1285,6 +1307,7 @@ ul {
   inset: 0;
   background: var(--modal-overlay);
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   z-index: 2000;
   display: none;
   align-items: center;
@@ -1305,18 +1328,8 @@ ul {
   max-width: 440px;
   text-align: center;
   box-shadow: var(--shadow-lg);
-  animation: modal-in 0.25s ease-out;
-}
-
-@keyframes modal-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  opacity: 1;
+  transform: none;
 }
 
 .loading-modal__icon {
@@ -1380,14 +1393,25 @@ ul {
   color: var(--text-3);
 }
 
-/* Dedicated Resource Render Mode - pauses all animations & compositor layer repaints */
-body.rendering-mode * {
+/* Dedicated Resource Render Mode - pauses background animations while keeping the processing spinner active */
+body.rendering-mode .pages-grid *,
+body.rendering-mode .deletor-controls *,
+body.rendering-mode .summary-banner *,
+body.rendering-mode .action-bar * {
   animation-play-state: paused !important;
   transition: none !important;
 }
+body.rendering-mode .loading-modal .spinner {
+  animation: spin 0.8s linear infinite !important;
+  animation-play-state: running !important;
+}
+body.rendering-mode .loading-bar-fill {
+  transition: width 0.2s ease !important;
+}
 body.rendering-mode .summary-banner,
-body.rendering-mode .controls-card,
-body.rendering-mode .pages-grid {
+body.rendering-mode .deletor-controls,
+body.rendering-mode .pages-grid,
+body.rendering-mode .action-bar {
   pointer-events: none;
 }
 
