@@ -1833,8 +1833,117 @@
   });
 
   // =============================================
-  //  PDF MODIFICATION & DOWNLOAD ENGINE (IN-PLACE UNLINKING)
+  //  PDF MODIFICATION & DOWNLOAD ENGINE
+  //  (IN-PLACE UNLINKING + REACHABILITY GC + OBJECT STREAMS)
   // =============================================
+  function pruneUnreachableObjects(pdfDoc, deletedPageRefs) {
+    const { PDFName, PDFDict, PDFArray, PDFStream, PDFRef, PDFNull } = PDFLib;
+    const context = pdfDoc && pdfDoc.context;
+    if (
+      !context ||
+      !context.indirectObjects ||
+      !context.trailerInfo ||
+      !context.trailerInfo.Root ||
+      !PDFName ||
+      !PDFDict ||
+      !PDFArray ||
+      !PDFStream ||
+      !PDFRef ||
+      !PDFNull
+    ) {
+      return 0;
+    }
+
+    // Remove top-level AcroForm field widgets that live directly on deleted pages
+    // so their appearance streams (/AP) are also eligible for garbage collection.
+    const acroForm = pdfDoc.catalog.lookupMaybe(
+      PDFName.of("AcroForm"),
+      PDFDict,
+    );
+    if (acroForm) {
+      const fields = acroForm.lookupMaybe(PDFName.of("Fields"), PDFArray);
+      if (fields) {
+        for (let i = fields.size() - 1; i >= 0; i--) {
+          const fieldDict = context.lookupMaybe(fields.get(i), PDFDict);
+          if (!fieldDict) continue;
+          const pageRef = fieldDict.get(PDFName.of("P"));
+          if (pageRef instanceof PDFRef && deletedPageRefs.has(pageRef.tag)) {
+            fields.remove(i);
+          }
+        }
+      }
+    }
+
+    // Iterative (recursion-free) mark-and-sweep from PDF trailer roots.
+    // Never traverse into deletedPageRefs so bookmarks (/Outlines), link
+    // annotations (/Annots), /StructTreeRoot, /Dests, or /AcroForm widgets
+    // cannot resurrect deleted pages and their embedded images/streams.
+    const reachable = new Set();
+    const visitedDirect = new Set();
+    const stack = [];
+
+    const enqueue = (obj) => {
+      if (!obj) return;
+      if (obj instanceof PDFRef) {
+        if (deletedPageRefs.has(obj.tag) || reachable.has(obj.tag)) return;
+        reachable.add(obj.tag);
+        const target = context.lookup(obj);
+        if (target) stack.push(target);
+      } else if (
+        obj instanceof PDFDict ||
+        obj instanceof PDFArray ||
+        obj instanceof PDFStream
+      ) {
+        if (visitedDirect.has(obj)) return;
+        visitedDirect.add(obj);
+        stack.push(obj);
+      }
+    };
+
+    enqueue(context.trailerInfo.Root);
+    enqueue(context.trailerInfo.Info);
+    enqueue(context.trailerInfo.Encrypt);
+
+    while (stack.length > 0) {
+      const cur = stack.pop();
+      if (cur instanceof PDFDict) {
+        const entries = cur.entries();
+        for (let i = 0; i < entries.length; i++) {
+          const [key, val] = entries[i];
+          if (val instanceof PDFRef && deletedPageRefs.has(val.tag)) {
+            cur.delete(key);
+          } else {
+            enqueue(val);
+          }
+        }
+      } else if (cur instanceof PDFArray) {
+        for (let i = 0; i < cur.size(); i++) {
+          const val = cur.get(i);
+          if (val instanceof PDFRef && deletedPageRefs.has(val.tag)) {
+            cur.set(i, PDFNull);
+          } else {
+            enqueue(val);
+          }
+        }
+      } else if (cur instanceof PDFStream) {
+        enqueue(cur.dict);
+      }
+    }
+
+    if (reachable.size === 0) return 0;
+
+    let removedCount = 0;
+    const allRefs = Array.from(context.indirectObjects.keys());
+    for (let i = 0; i < allRefs.length; i++) {
+      const ref = allRefs[i];
+      if (!reachable.has(ref.tag)) {
+        context.delete(ref);
+        removedCount++;
+      }
+    }
+    return removedCount;
+  }
+
   if (deletePdfBtn) {
     deletePdfBtn.addEventListener("click", () => generateModifiedPdf());
   }
@@ -1919,17 +2028,26 @@
         .sort((a, b) => b - a);
 
       const totalToDelete = toDeleteDesc.length;
+      const allPages = pdfDoc.getPages();
+      const deletedPageRefs = new Set();
+      for (let i = 0; i < totalToDelete; i++) {
+        const page = allPages[toDeleteDesc[i]];
+        if (page && page.ref && page.ref.tag) {
+          deletedPageRefs.add(page.ref.tag);
+        }
+      }
+
       updateLoadingProgress(
         60,
         `Unlinking ${totalToDelete} page nodes from document catalog…`,
       );
       await new Promise((r) => setTimeout(r, 10));
 
-      // 3. In-place catalog leaf-node unlinking (Zero copying! Zero object cloning!)
+      // 3. In-place catalog leaf-node unlinking
       for (let i = 0; i < totalToDelete; i++) {
         pdfDoc.removePage(toDeleteDesc[i]);
         if (i % 25 === 0) {
-          const pct = 60 + Math.round((i / totalToDelete) * 20);
+          const pct = 60 + Math.round((i / totalToDelete) * 15);
           updateLoadingProgress(
             pct,
             `Deleted ${i + 1} of ${totalToDelete} pages…`,
@@ -1938,12 +2056,21 @@
         }
       }
 
-      // 4. Serialize in-place without object stream compression spikes
-      updateLoadingProgress(85, "Finalizing and serializing PDF structure…");
+      // 4. Garbage-collect orphaned indirect objects (deleted page images, streams, fonts, etc.)
+      updateLoadingProgress(
+        78,
+        "Removing orphaned page data & optimizing file size…",
+      );
+      await new Promise((r) => setTimeout(r, 10));
+      pruneUnreachableObjects(pdfDoc, deletedPageRefs);
+
+      // 5. Serialize with compressed object streams & XRef stream
+      // (PDFStream objects like images/content streams are NOT re-buffered into ObjStm!)
+      updateLoadingProgress(86, "Finalizing and serializing PDF structure…");
       await new Promise((r) => setTimeout(r, 15));
 
       let outputBytes = await pdfDoc.save({
-        useObjectStreams: false, // Prevents massive compression buffer allocation in JS heap!
+        useObjectStreams: true,
         objectsPerTick: 150, // Micro-yields to keep browser responsive
       });
 
