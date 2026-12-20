@@ -57,7 +57,13 @@
   window.addEventListener(
     "resize",
     () => {
-      if (!D.state.pdfJsDoc || !dom.pagesGrid) return;
+      if (
+        (!D.state.pdfJsDoc && !D.state.currentBlob) ||
+        D.state.isDedicatedRendering ||
+        !dom.pagesGrid
+      ) {
+        return;
+      }
       clearTimeout(D.runtime.scrollSettleTimer);
       D.runtime.scrollSettleTimer = setTimeout(D.onScrollSettled, 150);
     },

@@ -74,13 +74,38 @@
   };
 
   D.ensurePdfJsDocOpen = async function () {
+    const R = D.runtime;
     if (D.state.pdfJsDoc) return D.state.pdfJsDoc;
     if (!D.state.currentBlob) return null;
+
+    if (R.pdfJsOpenPromise) return R.pdfJsOpenPromise;
+
+    const targetBlob = D.state.currentBlob;
     if (!D.state.currentBlobUrl) {
-      D.state.currentBlobUrl = URL.createObjectURL(D.state.currentBlob);
+      D.state.currentBlobUrl = URL.createObjectURL(targetBlob);
     }
-    D.state.pdfJsDoc = await D.openPdfJsDocument(D.state.currentBlobUrl);
-    return D.state.pdfJsDoc;
+    const targetUrl = D.state.currentBlobUrl;
+
+    const openPromise = D.openPdfJsDocument(targetUrl)
+      .then((doc) => {
+        // Guard against reset or file switch while PDF.js was reopening
+        if (D.state.currentBlob !== targetBlob || D.state.isDedicatedRendering) {
+          try {
+            doc.destroy();
+          } catch (e) {}
+          return null;
+        }
+        D.state.pdfJsDoc = doc;
+        return doc;
+      })
+      .finally(() => {
+        if (R.pdfJsOpenPromise === openPromise) {
+          R.pdfJsOpenPromise = null;
+        }
+      });
+
+    R.pdfJsOpenPromise = openPromise;
+    return openPromise;
   };
 
   D.stopThumbnailQueue = function () {
@@ -118,6 +143,7 @@
     }
     R.renderQueue.length = 0;
     D.stopThumbnailQueue();
+    R.pdfJsOpenPromise = null;
     R.pagesRenderedSinceCleanup = 0;
 
     if (R.currentInspectRenderTask) {
@@ -169,6 +195,7 @@
     }
     R.renderQueue.length = 0;
     D.stopThumbnailQueue();
+    R.pdfJsOpenPromise = null;
     R.pagesRenderedSinceCleanup = 0;
 
     // 2. Immediately stop any preview / inspector tasks & clear cache

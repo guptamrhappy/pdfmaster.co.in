@@ -82,6 +82,7 @@
     inspectCache: new Map(), // Fast LRU preview cache: pageNum -> objectUrl (or dataUrl fallback)
     thumbnailObjectUrls: new Set(), // Tracked for guaranteed URL.revokeObjectURL cleanup
     inFlightPages: new Set(), // Pages currently being rasterized by active workers
+    pdfJsOpenPromise: null, // In-flight deduplication promise for lazy PDF.js reopening
     pageCards: [], // 1-based lookup array: pageCards[pageNum] -> { card, body, btn, label }
     scrollSettleTimer: null,
     isHighSpeedScrolling: false,
