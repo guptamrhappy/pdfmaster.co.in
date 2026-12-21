@@ -216,7 +216,7 @@
             },
             "url": "https://pdfmaster.co.in/blog/how-pdfmaster-keeps-your-documents-private",
             "datePublished": "2026-12-10T00:00:00+05:30",
-            "dateModified": "2026-12-10T00:00:00+05:30",
+            "dateModified": "2026-12-22T00:00:00+05:30",
             "image": {
               "@type": "ImageObject",
               "url": "https://pdfmaster.co.in/assets/og-image/blog/how-pdfmaster-keeps-your-documents-private.jpg",
@@ -756,7 +756,7 @@
               </li>
               <li class="hero-trust-item">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-                No Tracking
+                No File Tracking
               </li>
             </ul>
 
@@ -863,6 +863,27 @@
                 tax form or combining scanned IDs, your documents stay entirely
                 under your control.
               </p>
+
+              <figure class="step-figure">
+                <div class="step-figure-badge">
+                  <span>Desktop View &middot; Local RAM</span>
+                  <span>merge-pdf</span>
+                </div>
+                <img
+                  src="/assets/blog/how-pdfmaster-keeps-your-documents-private/merge-local-workspace.webp"
+                  alt="PDFMaster Merge PDF workspace showing two PDF files loaded locally with page counts and total size calculated in-browser without uploading"
+                  width="1280"
+                  height="820"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <strong>Zero-upload workspace:</strong> Loading two PDFs in
+                  <a href="/merge-pdf" class="inline-link">Merge PDF</a> reads
+                  their page counts and sizes directly in browser memory &mdash;
+                  no server queue or account required.
+                </figcaption>
+              </figure>
             </section>
 
             <!-- SECTION 2: QUIETLY UPGRADED: POST-QUANTUM TLS CONNECTION -->
@@ -944,6 +965,180 @@
                   </div>
                 </div>
               </div>
+
+              <h3 style="margin-top: 28px; font-size: 1.15rem; font-weight: 700;">
+                Verify Zero File Uploads in 30 Seconds (DevTools &amp; Airplane Mode)
+              </h3>
+              <p>
+                Checking encryption confirms your connection is secure, and
+                checking the <strong>Network</strong> tab confirms your actual
+                PDF never leaves your device:
+              </p>
+
+              <div class="steps-stack">
+                <div class="step-item-card" id="step-net-1">
+                  <span class="step-badge">A</span>
+                  <div class="step-content">
+                    <p>
+                      Open any tool (such as
+                      <a href="/merge-pdf" class="inline-link">Merge PDF</a> or
+                      <a href="/compress-pdf" class="inline-link"
+                        >Compress PDF</a
+                      >), press <code class="tag-code">F12</code>, and open the
+                      <strong>Network</strong> tab. Click the
+                      <strong>Clear</strong> icon so the request list starts
+                      empty.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step-item-card" id="step-net-2">
+                  <span class="step-badge">B</span>
+                  <div class="step-content">
+                    <p>
+                      Select a local PDF file and run the merge, split, or
+                      compression. You will see <strong>no</strong> file-upload
+                      <code class="tag-code">POST</code> request carrying your
+                      document bytes, filename, or page content to an external
+                      server.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step-item-card" id="step-net-3">
+                  <span class="step-badge">C</span>
+                  <div class="step-content">
+                    <p>
+                      For the ultimate test, turn on
+                      <strong>Airplane Mode</strong> (or disconnect Wi-Fi) after
+                      the tool page finishes loading, then run the exact same
+                      PDF task again. It completes normally because the Service
+                      Worker already cached the app shell and processing scripts
+                      locally on your device.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECTION 4: WHAT STAYS LOCAL VS WHAT IS SENT -->
+            <section class="content-block" id="data-transparency">
+              <h2 class="section-title">
+                What Stays Local vs. What Our Site Tracks
+              </h2>
+              <p>
+                Real privacy means being transparent about <em>every</em> byte,
+                not making vague slogans. Here is the honest breakdown of how
+                PDFMaster handles document data versus normal website
+                operations (documented in full in our
+                <a href="/privacy" class="inline-link">Privacy Policy</a>):
+              </p>
+
+              <ul style="line-height: 1.8; margin: 14px 0 18px 20px;">
+                <li>
+                  <strong>Stays 100% on your device (0 bytes uploaded):</strong>
+                  PDF contents, images, handwritten scans, drawn or uploaded
+                  signatures, passwords entered in
+                  <a href="/protect-pdf" class="inline-link">Protect PDF</a> or
+                  <a href="/unlock-pdf" class="inline-link">Unlock PDF</a>,
+                  OCR-extracted text, redaction regions, and session-recovery
+                  drafts stored in IndexedDB.
+                </li>
+                <li>
+                  <strong>Local browser preferences:</strong> Your light or dark
+                  theme choice (<code class="tag-code">pdfmaster-theme</code>)
+                  and cached offline PWA files (Service Worker Cache Storage)
+                  remain strictly inside your browser until you clear site data.
+                </li>
+                <li>
+                  <strong>Minimal anonymous telemetry &amp; site services:</strong>
+                  Like most free websites, PDFMaster uses a random anonymous
+                  browser ID (<code class="tag-code">pdfmaster_user_id</code>)
+                  and temporary per-tab session counters to prevent abuse, count
+                  aggregate tool completions, and diagnose slow conversions on
+                  budget phones. Neither your document bytes nor your filename
+                  content is included. Google Tag Manager and Google AdSense
+                  may also set standard cookies where enabled, and you can opt
+                  out anytime via browser settings or Google My Ad Center.
+                </li>
+              </ul>
+            </section>
+
+            <!-- SECTION 5: FREQUENTLY ASKED QUESTIONS -->
+            <section class="content-block" id="privacy-faq">
+              <h2 class="section-title">Privacy &amp; Security FAQs</h2>
+              <p>
+                Quick answers to the most common questions students,
+                professionals, and IT teams ask before processing sensitive
+                PDFs:
+              </p>
+
+              <div class="steps-stack">
+                <div class="step-item-card">
+                  <span class="step-badge">?</span>
+                  <div class="step-content">
+                    <p>
+                      <strong>Can I use PDFMaster for Aadhaar, PAN, bank
+                      statements, or exam marksheets?</strong><br />
+                      Yes. Because every tool runs inside your browser&rsquo;s
+                      local memory, sensitive IDs and financial records are not
+                      uploaded to our servers or stored in cloud buckets.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step-item-card">
+                  <span class="step-badge">?</span>
+                  <div class="step-content">
+                    <p>
+                      <strong>Does PDFMaster save copies of my locked or
+                      unlocked passwords?</strong><br />
+                      No. <a href="/protect-pdf" class="inline-link">Protect PDF</a>
+                      encrypts in volatile RAM using the W3C Web Crypto API
+                      without IndexedDB session recovery, and
+                      <a href="/unlock-pdf" class="inline-link">Unlock PDF</a>
+                      decrypts locally via WebAssembly (<code class="tag-code">qpdf.wasm</code>)
+                      and unlinks temporary in-memory files immediately after
+                      generating your download.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step-item-card">
+                  <span class="step-badge">?</span>
+                  <div class="step-content">
+                    <p>
+                      <strong>Why does the site use IndexedDB if nothing is
+                      uploaded?</strong><br />
+                      IndexedDB is a private database built right into your own
+                      browser. On tools like
+                      <a href="/delete-pdf-pages" class="inline-link"
+                        >Delete PDF Pages</a
+                      >
+                      or <a href="/scan-pdf" class="inline-link">Scan PDF</a>,
+                      it lets you recover your workspace after an accidental tab
+                      refresh and keeps large files (over 50&nbsp;MB) from
+                      crashing low-RAM phones. Nothing leaves your device.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step-item-card">
+                  <span class="step-badge">?</span>
+                  <div class="step-content">
+                    <p>
+                      <strong>Is drawing a black box in a regular editor enough
+                      to hide sensitive text?</strong><br />
+                      No &mdash; overlaid shapes often leave underlying text
+                      selectable and copyable. Use
+                      <a href="/pdf-redact" class="inline-link">Redact PDF</a>,
+                      which permanently rebuilds redacted pages as flat pixel
+                      images, strips original text operators, and verifies zero
+                      extractable text remains on redacted pages.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </section>
 
             <!-- CLOSING + NATURAL INTERNAL LINKS -->
@@ -962,10 +1157,56 @@
                 clear hidden file details using the
                 <a href="/pdf-metadata" class="inline-link"
                   >PDF Metadata Remover</a
-                >, or sign a form locally with
+                >, permanently erase sensitive text with
+                <a href="/pdf-redact" class="inline-link">Redact PDF</a>, or
+                sign a form locally with
                 <a href="/sign-pdf" class="inline-link">eSign PDF</a>—all free,
                 right inside your browser.
               </p>
+
+              <figure class="step-figure">
+                <div class="step-figure-badge">
+                  <span>Desktop View &middot; Web Crypto API</span>
+                  <span>protect-pdf</span>
+                </div>
+                <img
+                  src="/assets/blog/how-pdfmaster-keeps-your-documents-private/protect-aes256-controls.webp"
+                  alt="PDFMaster Protect PDF workspace showing ephemeral zero-trace security notice, AES-256 bit encryption settings, and printing/copying restrictions"
+                  width="1280"
+                  height="860"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <strong>Ephemeral encryption:</strong>
+                  <a href="/protect-pdf" class="inline-link">Protect PDF</a>
+                  locks confidential files with AES-256 in volatile browser RAM
+                  using the W3C Web Crypto API, blocking printing, copying, and
+                  modifications without touching disk cache.
+                </figcaption>
+              </figure>
+
+              <figure class="step-figure">
+                <div class="step-figure-badge">
+                  <span>Desktop View &middot; Permanent Pixel Burn</span>
+                  <span>pdf-redact</span>
+                </div>
+                <img
+                  src="/assets/blog/how-pdfmaster-keeps-your-documents-private/redact-local-workspace.webp"
+                  alt="PDFMaster Redact PDF studio displaying a 4-page synthetic test PDF with box color controls, optional stamp text, and metadata stripping enabled"
+                  width="1280"
+                  height="860"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <strong>True on-device redaction:</strong>
+                  <a href="/pdf-redact" class="inline-link">Redact PDF</a>
+                  permanently removes underlying text operators on redacted
+                  pages and optionally strips Author, Title, Dates, and XMP
+                  metadata before download.
+                </figcaption>
+              </figure>
             </section>
 
             <!-- AUTHOR BIO CARD -->
@@ -1025,7 +1266,7 @@
             </a>
             <p>
               Free, private, client-side PDF manipulation tools. No file size
-              limits, no tracking, and zero server uploads.
+              limits, no document tracking, and zero server uploads.
             </p>
             <div class="footer__socials">
               <a
