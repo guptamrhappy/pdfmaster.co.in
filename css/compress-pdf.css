@@ -773,7 +773,7 @@ ul {
 
 .presets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -810,7 +810,8 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   width: 100%;
   min-width: 0;
 }
@@ -820,7 +821,6 @@ ul {
   align-items: center;
   gap: 7px;
   min-width: 0;
-  flex: 1;
 }
 
 .preset-card__radio {
@@ -850,13 +850,11 @@ ul {
 
 .preset-card__name {
   font-family: var(--font-heading);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .preset-badge {
