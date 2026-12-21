@@ -1480,3 +1480,70 @@ ol {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
 }
+
+
+/* ─── Article Screenshot Figures ────────────────────────── */
+.step-figure {
+  margin: 24px 0 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.step-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.step-figure-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.02em;
+}
+
+.step-figure-badge span:last-child {
+  color: var(--primary);
+}
+
+.step-figure figcaption {
+  padding: 11px 16px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+}
+
+.step-figure figcaption strong {
+  color: var(--text);
+}
+
+.mobile-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  margin: 24px 0 10px;
+}
+
+.mobile-pair-grid .step-figure {
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .mobile-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}
