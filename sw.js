@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v154";
+const CACHE_VERSION = "v155";
 
 const CACHE_PREFIX = "pdfmaster-";
 
