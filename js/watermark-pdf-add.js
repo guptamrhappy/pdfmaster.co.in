@@ -2009,6 +2009,20 @@
         /* ============================================================
      Init
      ============================================================ */
+        var b2tBtn = document.getElementById("b2t");
+        if (b2tBtn) {
+          window.addEventListener(
+            "scroll",
+            function () {
+              b2tBtn.classList.toggle("show", window.scrollY > 380);
+            },
+            { passive: true },
+          );
+          b2tBtn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
         updateScriptHint();
         updateApplyState();
         showDropzone();

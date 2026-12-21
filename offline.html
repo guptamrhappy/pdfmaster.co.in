@@ -477,6 +477,53 @@
           width: 100%;
         }
       }
+
+      .b2t {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--brand-surface, #ffffff);
+        border: 1px solid var(--brand-border, #e4e7ee);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.2s,
+          transform 0.2s,
+          border-color 0.2s;
+        z-index: 200;
+      }
+      .b2t.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .b2t:hover {
+        transform: translateY(-3px);
+        border-color: var(--brand-primary, #b91c1c);
+      }
+      .b2t:focus-visible {
+        outline: 2px solid var(--brand-primary, #b91c1c);
+        outline-offset: 2px;
+      }
+      .b2t::after {
+        content: "";
+        border: 2px solid var(--brand-primary, #b91c1c);
+        border-bottom: none;
+        border-right: none;
+        width: 9px;
+        height: 9px;
+        transform: rotate(45deg) translate(1px, 1px);
+      }
     </style>
   </head>
   <body>
@@ -681,6 +728,7 @@
         </div>
       </div>
     </main>
+    <button class="b2t" id="b2t" aria-label="Back to top" type="button"></button>
     <script>
       (function () {
         var root = document.documentElement;
@@ -737,6 +785,20 @@
         if (retryBtn) {
           retryBtn.addEventListener("click", function () {
             window.location.reload();
+          });
+        }
+
+        var b2t = document.getElementById("b2t");
+        if (b2t) {
+          window.addEventListener(
+            "scroll",
+            function () {
+              b2t.classList.toggle("show", window.scrollY > 380);
+            },
+            { passive: true },
+          );
+          b2t.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
           });
         }
       })();

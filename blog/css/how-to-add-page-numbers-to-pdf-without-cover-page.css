@@ -1639,7 +1639,7 @@ section {
 
 .article-body ul.clean-list li,
 .article-body ol.clean-list li {
-  color: var(--ink-2);
+  color: var(--ink-soft);
   line-height: 1.72;
   font-size: 0.96rem;
 }
@@ -1660,14 +1660,14 @@ section {
 .page-sequence-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-l, 16px);
+  border-radius: var(--r-md, 14px);
   padding: 26px 24px;
   margin: 28px 0 32px;
-  box-shadow: var(--shadow-s, 0 4px 16px rgba(0, 0, 0, 0.04));
+  box-shadow: var(--shadow-sm);
 }
 
 .page-sequence-title {
-  font-family: var(--font-heading, "Sora", sans-serif);
+  font-family: var(--font-display, "Sora", sans-serif);
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--ink);
@@ -1683,7 +1683,7 @@ section {
 }
 
 .seq-sheet {
-  background: var(--surface-2, var(--bg-soft, #f8fafc));
+  background: var(--bg-alt);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 10px 12px;
@@ -1715,7 +1715,7 @@ section {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ink-3);
+  color: var(--ink-soft);
 }
 
 .seq-role {
@@ -1733,7 +1733,7 @@ section {
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--line);
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 
 .seq-cover .seq-stamp {
@@ -1761,7 +1761,7 @@ section {
 
 .page-sequence-caption {
   font-size: 0.82rem;
-  color: var(--ink-3);
+  color: var(--ink-soft);
   text-align: center;
   margin-top: 16px;
   margin-bottom: 0;
@@ -1792,7 +1792,7 @@ section {
 .inline-code {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.86em;
-  background: var(--surface-2, rgba(128, 128, 128, 0.1));
+  background: var(--bg-alt);
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 1px 6px;
@@ -1826,14 +1826,14 @@ section {
   margin: 0;
   font-size: 0.93rem;
   line-height: 1.7;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 
 .scenario-recipe {
   margin-top: auto;
   padding: 11px 13px;
   border-radius: 8px;
-  background: var(--surface-2, rgba(128, 128, 128, 0.08));
+  background: var(--bg-alt);
   border: 1px dashed var(--line);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.78rem;
@@ -1878,7 +1878,7 @@ section {
   margin: 0;
   font-size: 0.93rem;
   line-height: 1.68;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 
 .related-guide-grid {
@@ -1914,7 +1914,7 @@ section {
 .related-tool-pill span {
   font-size: 0.84rem;
   line-height: 1.5;
-  color: var(--ink-3);
+  color: var(--ink-soft);
 }
 
 @media (max-width: 780px) {

@@ -238,3 +238,123 @@ footer.site-footer,
     gap: 20px !important;
   }
 }
+
+/* ==========================================================================
+   Unified Back-to-Top Button (matches homepage .b2t UI across all pages)
+   ========================================================================== */
+html button.b2t,
+html button.btt,
+html button.back-to-top,
+html button.back-top,
+html button.to-top {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  left: auto !important;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--brand-surface, #ffffff);
+  border: 1px solid var(--brand-border, #e4e7ee);
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--brand-shadow-md, 0 6px 24px rgba(0, 0, 0, 0.07));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+  z-index: 200;
+}
+
+html button.b2t.show,
+html button.b2t.visible,
+html button.b2t.active,
+html button.b2t.is-visible,
+html button.btt.show,
+html button.btt.visible,
+html button.btt.active,
+html button.btt.is-visible,
+html button.back-to-top.show,
+html button.back-to-top.visible,
+html button.back-to-top.active,
+html button.back-to-top.is-visible,
+html button.back-top.show,
+html button.back-top.visible,
+html button.back-top.active,
+html button.back-top.is-visible,
+html button.to-top.show,
+html button.to-top.visible,
+html button.to-top.active,
+html button.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+html button.b2t:hover,
+html button.btt:hover,
+html button.back-to-top:hover,
+html button.back-top:hover,
+html button.to-top:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-primary, #b91c1c);
+  background: var(--brand-surface, #ffffff);
+  color: transparent;
+}
+
+html button.b2t:focus-visible,
+html button.btt:focus-visible,
+html button.back-to-top:focus-visible,
+html button.back-top:focus-visible,
+html button.to-top:focus-visible {
+  outline: 2px solid var(--brand-primary, #b91c1c);
+  outline-offset: 2px;
+}
+
+html button.b2t > svg,
+html button.btt > svg,
+html button.back-to-top > svg,
+html button.back-top > svg,
+html button.to-top > svg {
+  display: none !important;
+}
+
+html button.b2t::before,
+html button.btt::before,
+html button.back-to-top::before,
+html button.back-top::before,
+html button.to-top::before {
+  content: none !important;
+  display: none !important;
+}
+
+html button.b2t::after,
+html button.btt::after,
+html button.back-to-top::after,
+html button.back-top::after,
+html button.to-top::after {
+  content: "" !important;
+  display: block !important;
+  position: static !important;
+  width: 9px !important;
+  height: 9px !important;
+  border: 2px solid var(--brand-primary, #b91c1c) !important;
+  border-bottom: none !important;
+  border-right: none !important;
+  background: none !important;
+  transform: rotate(45deg) translate(1px, 1px) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
