@@ -492,7 +492,7 @@
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              Last updated: 02 October, 2026
+              Last updated: 22 December, 2026
             </div>
             <div class="meta-item">
               <svg
@@ -932,6 +932,20 @@
                         </td>
                       </tr>
                       <tr>
+                        <td><strong>Anonymous Usage Telemetry</strong></td>
+                        <td>
+                          Random browser ID (<code>pdfmaster_user_id</code>),
+                          per-tab session ID, tool name, non-sensitive timing
+                          &amp; file-size metrics (never file contents or names)
+                        </td>
+                        <td>Browser localStorage / sessionStorage &amp; Edge Worker</td>
+                        <td>
+                          <span class="badge-tag tag-telemetry"
+                            >Abuse Prevention &amp; Performance Diagnostics</span
+                          >
+                        </td>
+                      </tr>
+                      <tr>
                         <td><strong>Advertising &amp; Analytics</strong></td>
                         <td>
                           Google Tag Manager identifiers, Google AdSense
@@ -1331,8 +1345,17 @@
                   <li>
                     <strong>localStorage (UI Preferences):</strong> Stores your
                     dark or light mode preference (<code>pdfmaster-theme</code>)
-                    across page loads. It contains no tracking identifiers, user
-                    IDs, or personal data.
+                    across page loads. This preference key itself contains no
+                    personal data.
+                  </li>
+                  <li>
+                    <strong>localStorage &amp; sessionStorage (Anonymous Telemetry):</strong>
+                    Stores a randomly generated anonymous browser identifier
+                    (<code>pdfmaster_user_id</code>) and temporary per-tab
+                    session/timing keys strictly for abuse prevention, basic
+                    usage counts, and conversion performance diagnostics. These
+                    keys are never linked to your name, email, or PDF document
+                    contents.
                   </li>
                   <li>
                     <strong>IndexedDB (Session Recovery):</strong> Stores
@@ -1373,12 +1396,25 @@
                 <ul>
                   <li>
                     <a
+                      href="https://myadcenter.google.com"
+                      target="_blank"
+                      rel="noopener"
+                      >Google My Ad Center</a
+                    >
+                    (and legacy
+                    <a
                       href="https://www.google.com/settings/ads"
                       target="_blank"
                       rel="noopener"
-                      >Google Ads Settings</a
-                    >
-                    — manage Google personalized ad preferences.
+                      >Ads Settings</a
+                    >) — manage Google personalized ad preferences. Read how
+                    Google uses data in ads at
+                    <a
+                      href="https://policies.google.com/technologies/ads"
+                      target="_blank"
+                      rel="noopener"
+                      >Google Advertising Technologies</a
+                    >.
                   </li>
                   <li>
                     <a
@@ -1853,7 +1889,7 @@
             </a>
             <p>
               Free, private, client-side PDF manipulation tools. No file size
-              limits, no tracking, and zero server uploads.
+              limits, no document tracking, and zero server uploads.
             </p>
             <div class="footer__socials">
               <a
