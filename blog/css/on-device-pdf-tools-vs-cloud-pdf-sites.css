@@ -320,7 +320,7 @@ h3.sub-heading {
   color: var(--ink);
   width: 40px;
   height: 40px;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -362,7 +362,7 @@ h3.sub-heading {
   width: 40px;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: var(--surface);
   cursor: pointer;
   padding: 0;

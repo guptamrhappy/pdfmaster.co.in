@@ -184,7 +184,7 @@ nav.main-nav {
   height: 40px;
   background: transparent;
   border: 1.5px solid var(--border);
-  border-radius: 9px;
+  border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s;
   flex-shrink: 0;

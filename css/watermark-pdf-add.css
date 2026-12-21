@@ -236,7 +236,7 @@ p {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   cursor: pointer;
