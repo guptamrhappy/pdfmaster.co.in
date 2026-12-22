@@ -217,7 +217,11 @@ header[data-festival="diwali"] .nav-diya-slot {
 
 [data-festival="diwali"] .diwali-toran-border,
 header[data-festival="diwali"] .diwali-toran-border {
-  display: flex !important;
+  display: flex;
+}
+
+.diwali-toran-border:empty {
+  display: none !important;
 }
 
 .diwali-toran-track {
@@ -1590,7 +1594,11 @@ header[data-festival="christmas"] .nav-xmas-pill {
 
 [data-festival="christmas"] .xmas-toran-border,
 header[data-festival="christmas"] .xmas-toran-border {
-  display: flex !important;
+  display: flex;
+}
+
+.xmas-toran-border:empty {
+  display: none !important;
 }
 
 .xmas-toran-track {

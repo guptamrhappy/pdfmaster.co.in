@@ -972,9 +972,15 @@
       }
       xmasToran.style.display = "flex";
       renderChristmasToran(xmasToran);
-    } else if (xmasToran) {
-      xmasToran.innerHTML = "";
-      xmasToran.style.display = "none";
+    } else {
+      if (xmasToran) {
+        xmasToran.innerHTML = "";
+        xmasToran.style.display = "none";
+      }
+      if (window.__xmasToranResizeHandler) {
+        window.removeEventListener("resize", window.__xmasToranResizeHandler);
+        window.__xmasToranResizeHandler = null;
+      }
     }
 
     // 6. Start 60fps Snowfall Engine (paused once user selects a file)
@@ -1285,7 +1291,15 @@
       try {
         const rawCfg = urlParams.get("cfg") || urlParams.get("data");
         if (rawCfg) {
-          previewConfig = Object.assign(previewConfig, JSON.parse(decodeURIComponent(rawCfg)));
+          let parsed = null;
+          try {
+            parsed = JSON.parse(rawCfg);
+          } catch (_) {
+            parsed = JSON.parse(decodeURIComponent(rawCfg));
+          }
+          if (parsed && typeof parsed === "object") {
+            previewConfig = Object.assign(previewConfig, parsed);
+          }
         }
       } catch (_) {}
 
@@ -1330,6 +1344,12 @@
         mascotAnimation: true,
         crackerAnimation: true,
         snowfall: true,
+        logoDecor: true,
+        xmasHat: true,
+        xmasTree: true,
+        xmasGift: true,
+        xmasToran: true,
+        xmasPill: true,
         initialThemeMode: "dark"
       };
       try {
