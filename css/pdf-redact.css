@@ -429,16 +429,25 @@ header nav {
 }
 
 .breadcrumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.8rem;
   color: var(--text-3);
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.breadcrumb a {
+  text-decoration: none;
 }
 
 .breadcrumb a:hover {
   color: var(--accent);
+}
+
+.breadcrumb svg {
+  flex-shrink: 0;
 }
 
 .hero h1 {

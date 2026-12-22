@@ -22,6 +22,13 @@ body[data-festival="diwali"] .festival-canvas {
   display: block;
 }
 
+/* Hide falling sparkles / snow once a user selects a file to avoid distraction */
+html.fest-particles-paused .festival-canvas,
+body.fest-particles-paused .festival-canvas,
+[data-festival].fest-particles-paused .festival-canvas {
+  display: none !important;
+}
+
 header nav {
   position: relative;
   z-index: 2;
@@ -508,16 +515,16 @@ header[data-festival="diwali"] .diwali-toran-border {
   }
 }
 
-/* Sticky/in-flow header pages like pdf-to-photo should not add nav-h */
+/* Sticky/in-flow header pages like pdf-to-photo should clear the 44px hanging toran garland */
 [data-festival="diwali"] section.tool-hero#top,
 [data-festival="diwali"] .tool-hero#top {
-  padding-top: 36px !important;
+  padding-top: 56px !important;
 }
 
 @media (max-width: 768px) {
   [data-festival="diwali"] section.tool-hero#top,
   [data-festival="diwali"] .tool-hero#top {
-    padding-top: 26px !important;
+    padding-top: 42px !important;
   }
 }
 
@@ -536,7 +543,7 @@ header#mainHeader[data-festival="diwali"],
 
 /* Light Mode Diwali Navbar */
 [data-theme="light"] header[data-festival="diwali"],
-[data-theme="light"][data-festival="diwali"] header {
+[data-theme="light"][data-festival="diwali"] body > header:not(.hero) {
   background: linear-gradient(
     90deg,
     rgba(255, 252, 245, 0.97) 0%,
@@ -549,7 +556,7 @@ header#mainHeader[data-festival="diwali"],
 
 /* Dark Mode Diwali Navbar */
 [data-theme="dark"] header[data-festival="diwali"],
-[data-theme="dark"][data-festival="diwali"] header {
+[data-theme="dark"][data-festival="diwali"] body > header:not(.hero) {
   background: linear-gradient(
     90deg,
     rgba(18, 10, 14, 0.97) 0%,
@@ -1186,73 +1193,845 @@ header[data-festival="diwali"] .recovery-badge {
   }
 }
 
-/* ══════════════════════════════════════════════════
-   FESTIVAL SCROLLBAR (DIWALI THEME)
-   Theme-adaptive warm gold gradients with soft glow
-   ══════════════════════════════════════════════════ */
-[data-festival="diwali"],
-html[data-festival="diwali"],
-body[data-festival="diwali"] {
-  scrollbar-width: thin;
-  scrollbar-color: #d97706 rgba(18, 12, 8, 0.6);
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHRISTMAS & WINTER HOLIDAYS THEME (STRICTLY SCOPED TO data-festival="christmas")
+   Crimson, Evergreen Pine, Warm Gold & Frost Blue Accents
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-festival="christmas"] .festival-canvas,
+html[data-festival="christmas"] .festival-canvas,
+body[data-festival="christmas"] .festival-canvas {
+  display: block;
 }
 
-[data-festival="diwali"] ::-webkit-scrollbar,
-html[data-festival="diwali"] ::-webkit-scrollbar,
-body[data-festival="diwali"] ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+/* Never leak hardcoded Diwali DOM elements during Christmas */
+[data-festival="christmas"] .diwali-toran-border,
+[data-festival="christmas"] .nav-diya-left,
+[data-festival="christmas"] .nav-diya-slot,
+[data-festival="christmas"] .nav-cracker-slot,
+[data-festival="christmas"] .nav-diwali-pill {
+  display: none !important;
 }
 
-[data-festival="diwali"] ::-webkit-scrollbar-track,
-html[data-festival="diwali"] ::-webkit-scrollbar-track,
-body[data-festival="diwali"] ::-webkit-scrollbar-track {
-  background: rgba(18, 12, 8, 0.7);
+/* Safe Clearance Variables (matching Diwali) */
+[data-festival="christmas"] {
+  --fest-banner-h: 22px;
 }
 
-[data-festival="diwali"] ::-webkit-scrollbar-thumb,
-html[data-festival="diwali"] ::-webkit-scrollbar-thumb,
-body[data-festival="diwali"] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f5a623 0%, #d97706 100%);
-  border-radius: 99px;
-  border: 1.5px solid rgba(18, 12, 8, 0.7);
-  box-shadow: 0 0 6px rgba(245, 166, 35, 0.35);
-  transition: all 0.2s ease;
+@media (max-width: 768px) {
+  [data-festival="christmas"] {
+    --fest-banner-h: 16px;
+  }
 }
 
-[data-festival="diwali"] ::-webkit-scrollbar-thumb:hover,
-html[data-festival="diwali"] ::-webkit-scrollbar-thumb:hover,
-body[data-festival="diwali"] ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ffd166 0%, #f5a623 100%);
-  box-shadow: 0 0 10px rgba(255, 209, 102, 0.65);
+[data-festival="christmas"] header + .breadcrumb,
+[data-festival="christmas"] header + .breadcrumb-bar,
+[data-festival="christmas"] body > .breadcrumb {
+  margin-top: calc(var(--nav-h) + 24px) !important;
 }
 
-/* Side navigation drawer scrollbar in Diwali festival theme */
-[data-festival="diwali"] .side-nav,
-[data-festival="diwali"] .sidebar-nav {
-  scrollbar-width: thin;
-  scrollbar-color: #d97706 transparent;
+[data-festival="christmas"] .hero .breadcrumb,
+[data-festival="christmas"] .tool-hero .breadcrumb,
+[data-festival="christmas"] .page-hero .breadcrumb,
+[data-festival="christmas"] .hero-section .breadcrumb,
+[data-festival="christmas"] .article-header .breadcrumb {
+  margin-top: 0 !important;
 }
 
-[data-festival="diwali"] .side-nav::-webkit-scrollbar,
-[data-festival="diwali"] .sidebar-nav::-webkit-scrollbar {
-  width: 6px;
+[data-festival="christmas"] .tool-hero {
+  padding-top: calc(var(--nav-h) + 44px);
 }
 
-[data-festival="diwali"] .side-nav::-webkit-scrollbar-track,
-[data-festival="diwali"] .sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
+@media (max-width: 768px) {
+  [data-festival="christmas"] .tool-hero {
+    padding-top: calc(var(--nav-h) + 32px);
+  }
 }
 
-[data-festival="diwali"] .side-nav::-webkit-scrollbar-thumb,
-[data-festival="diwali"] .sidebar-nav::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f5a623 0%, #d97706 100%);
-  border-radius: 99px;
-  box-shadow: 0 0 6px rgba(245, 166, 35, 0.45);
+[data-festival="christmas"] section.tool-hero#top,
+[data-festival="christmas"] .tool-hero#top {
+  padding-top: 56px !important;
 }
 
-[data-festival="diwali"] .side-nav::-webkit-scrollbar-thumb:hover,
-[data-festival="diwali"] .sidebar-nav::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ffd166 0%, #f5a623 100%);
-  box-shadow: 0 0 10px rgba(255, 209, 102, 0.7);
+@media (max-width: 768px) {
+  [data-festival="christmas"] section.tool-hero#top,
+  [data-festival="christmas"] .tool-hero#top {
+    padding-top: 42px !important;
+  }
+}
+
+/* Un-stick homepage navbar on scroll (matching Diwali) */
+header#mainHeader[data-festival="christmas"],
+[data-festival="christmas"] header#mainHeader {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Light Mode Christmas Navbar */
+[data-theme="light"] header[data-festival="christmas"],
+[data-theme="light"][data-festival="christmas"] body > header:not(.hero) {
+  background: linear-gradient(
+    90deg,
+    rgba(248, 253, 250, 0.97) 0%,
+    rgba(240, 249, 255, 0.96) 50%,
+    rgba(254, 247, 247, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(22, 163, 74, 0.55) !important;
+  box-shadow: 0 4px 24px rgba(22, 101, 52, 0.14) !important;
+}
+
+/* Dark Mode Christmas Navbar */
+[data-theme="dark"] header[data-festival="christmas"],
+[data-theme="dark"][data-festival="christmas"] body > header:not(.hero) {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 22, 18, 0.97) 0%,
+    rgba(12, 28, 36, 0.96) 50%,
+    rgba(26, 10, 14, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(34, 197, 94, 0.65) !important;
+  box-shadow: 0 4px 28px rgba(16, 185, 129, 0.18), 0 0 18px rgba(230, 57, 70, 0.16) !important;
+}
+
+/* Logo Accent Glow in Christmas */
+header[data-festival="christmas"] .logo-text span,
+[data-festival="christmas"] .logo-text span {
+  color: #e63946 !important;
+  text-shadow: 0 0 12px rgba(230, 57, 70, 0.45);
+}
+
+/* ── Santa Hat on PDFMaster Logo ── */
+header[data-festival="christmas"] .nav-logo,
+[data-festival="christmas"] .nav-logo {
+  position: relative;
+}
+
+.nav-santa-hat {
+  position: absolute;
+  top: -13px;
+  left: -7px;
+  width: 38px;
+  height: 31px;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+}
+
+.xmas-santa-hat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xmas-pom-anim {
+  transform-origin: 37px 17px;
+  animation: xmasPomBob 2.6s infinite ease-in-out;
+}
+
+@keyframes xmasPomBob {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(6deg) translateY(1.5px); }
+}
+
+/* ── Left Glowing Pine Tree ── */
+.nav-xmas-left {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: -14px;
+  margin-right: 4px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+[data-festival="christmas"] .nav-xmas-left,
+header[data-festival="christmas"] .nav-xmas-left {
+  display: flex;
+}
+
+.nav-xmas-left:hover {
+  transform: scale(1.16) rotate(-3deg);
+}
+
+.xmas-star-anim {
+  transform-origin: 18px 5px;
+  animation: xmasStarPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes xmasStarPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 2px #ffd166);
+  }
+  50% {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 7px #ffd166);
+  }
+}
+
+.xmas-orn-1 { animation: xmasTwinkle 1.6s infinite alternate; }
+.xmas-orn-2 { animation: xmasTwinkle 2.1s infinite alternate 0.3s; }
+.xmas-orn-3 { animation: xmasTwinkle 1.8s infinite alternate 0.6s; }
+.xmas-orn-4 { animation: xmasTwinkle 2.3s infinite alternate 0.2s; }
+.xmas-orn-5 { animation: xmasTwinkle 1.9s infinite alternate 0.8s; }
+
+@keyframes xmasTwinkle {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+}
+
+/* ── Right Interactive Gift Box ── */
+.nav-xmas-gift-slot {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+[data-festival="christmas"] .nav-xmas-gift-slot,
+header[data-festival="christmas"] .nav-xmas-gift-slot {
+  display: flex;
+}
+
+.nav-xmas-gift-slot:hover {
+  transform: scale(1.18) rotate(4deg);
+}
+
+.nav-xmas-gift-slot:active {
+  transform: scale(0.92);
+}
+
+.xmas-bow-anim {
+  transform-origin: 18px 11px;
+  animation: xmasGiftBounce 2.8s infinite ease-in-out;
+}
+
+@keyframes xmasGiftBounce {
+  0%, 80%, 100% { transform: scale(1); }
+  88% { transform: scale(1.12, 0.92); }
+  94% { transform: scale(0.96, 1.08); }
+}
+
+/* ── In-Nav Merry Christmas Greeting Pill (Frosted Holly Ribbon) ── */
+.nav-xmas-pill {
+  position: relative;
+  overflow: hidden;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 11px 3.5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  box-shadow:
+    0 2px 10px rgba(20, 83, 45, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  user-select: none;
+  cursor: default;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Soft sweeping frost sheen */
+.nav-xmas-pill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  animation: xmasFrostSheen 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes xmasFrostSheen {
+  0%, 72% { left: -60%; opacity: 0; }
+  78% { opacity: 1; }
+  100% { left: 135%; opacity: 0; }
+}
+
+[data-theme="dark"] .nav-xmas-pill {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(22, 163, 74, 0.09));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .nav-xmas-pill::before {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+}
+
+[data-festival="christmas"] .nav-xmas-pill,
+header[data-festival="christmas"] .nav-xmas-pill {
+  display: inline-flex;
+}
+
+.nav-xmas-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(220, 38, 38, 0.42);
+  box-shadow:
+    0 4px 16px rgba(220, 38, 38, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="dark"] .nav-xmas-pill:hover {
+  border-color: rgba(253, 224, 71, 0.42);
+  box-shadow:
+    0 4px 18px rgba(22, 163, 74, 0.24),
+    0 0 12px rgba(253, 224, 71, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.xmas-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(20, 83, 45, 0.2));
+  animation: xmasHollySway 3.6s ease-in-out infinite;
+}
+
+@keyframes xmasHollySway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.xmas-badge-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.xmas-badge-script {
+  font-family: "Dancing Script", Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #dc2626;
+  letter-spacing: 0.01em;
+}
+
+.xmas-badge-main {
+  font-family: "Sora", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #14532d;
+}
+
+[data-theme="dark"] .xmas-badge-script {
+  color: #fda4af;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+}
+
+[data-theme="dark"] .xmas-badge-main {
+  color: #f8fafc;
+}
+
+.xmas-badge-spark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d97706;
+  flex-shrink: 0;
+  margin-left: -1px;
+  animation: xmasStarTwinkle 2.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .xmas-badge-spark {
+  color: #fde68a;
+  filter: drop-shadow(0 0 4px rgba(253, 230, 138, 0.65));
+}
+
+@keyframes xmasStarTwinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.84) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(18deg); }
+}
+
+/* ── Evergreen & Fairy Lights Hanging Garland ── */
+.xmas-toran-border {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 44px;
+  pointer-events: none !important;
+  z-index: 105;
+  overflow: hidden;
+  display: none;
+  justify-content: center;
+}
+
+[data-festival="christmas"] .xmas-toran-border,
+header[data-festival="christmas"] .xmas-toran-border {
+  display: flex !important;
+}
+
+.xmas-toran-track {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 100vw;
+  pointer-events: none !important;
+}
+
+.xmas-toran-unit {
+  flex: 0 0 110px;
+  width: 110px;
+  height: 44px;
+  overflow: visible;
+  pointer-events: none !important;
+}
+
+.xmas-top-wire {
+  stroke-width: 2.2;
+}
+[data-theme="dark"] .xmas-top-wire { stroke: #15803d; }
+[data-theme="light"] .xmas-top-wire { stroke: #166534; }
+
+.xmas-pine-swag-back {
+  fill: none;
+  stroke: #14532d;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.xmas-pine-swag {
+  fill: none;
+  stroke: #15803d;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 2.5;
+}
+
+[data-theme="dark"] .xmas-pine-swag { stroke: #22c55e; }
+
+.xmas-tinsel-arc {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-dasharray: 2 4;
+}
+[data-theme="dark"] .xmas-tinsel-arc { stroke: #bae6fd; opacity: 0.75; }
+[data-theme="light"] .xmas-tinsel-arc { stroke: #eab308; opacity: 0.75; }
+
+.xmas-holly-leaf { fill: #15803d; stroke: #052e16; stroke-width: 0.5; }
+.xmas-holly-berry { fill: #dc2626; stroke: #7f1d1d; stroke-width: 0.4; }
+.xmas-drop-cord { stroke: #ca8a04; stroke-width: 1.1; }
+
+.xmas-bell-sway {
+  animation: xmasBellSwing 3.4s infinite ease-in-out alternate;
+}
+
+@keyframes xmasBellSwing {
+  0% { transform: rotate(-4deg); }
+  100% { transform: rotate(4deg); }
+}
+
+.xmas-bell-body { fill: #f59e0b; stroke: #b45309; stroke-width: 0.8; }
+.xmas-bell-rim { fill: #ffd166; stroke: #b45309; stroke-width: 0.6; }
+.xmas-bell-clapper { fill: #b45309; }
+.xmas-bell-halo { fill: #ffd166; opacity: 0.25; }
+[data-theme="dark"] .xmas-bell-halo { opacity: 0.45; }
+
+.xmas-bauble-body { fill: #dc2626; stroke: #991b1b; stroke-width: 0.8; }
+.xmas-bauble-halo { fill: #ef4444; opacity: 0.22; }
+[data-theme="dark"] .xmas-bauble-halo { opacity: 0.46; }
+
+/* Twinkling Fairy Bulbs */
+.xmas-bulb { animation: toranBulbPulse 2.2s infinite ease-in-out; }
+.xmas-bulb-core { fill: #ffffff; }
+.xmas-bulb-halo { opacity: 0.26; }
+[data-theme="dark"] .xmas-bulb-halo { opacity: 0.58; }
+
+.xmas-bulb-red .xmas-bulb-body { fill: #ef4444; stroke: #b91c1c; }
+.xmas-bulb-red .xmas-bulb-halo { fill: #ef4444; }
+.xmas-bulb-green .xmas-bulb-body { fill: #22c55e; stroke: #15803d; }
+.xmas-bulb-green .xmas-bulb-halo { fill: #22c55e; }
+.xmas-bulb-gold .xmas-bulb-body { fill: #ffd166; stroke: #d97706; }
+.xmas-bulb-gold .xmas-bulb-halo { fill: #ffd166; }
+.xmas-bulb-ice .xmas-bulb-body { fill: #38bdf8; stroke: #0284c7; }
+.xmas-bulb-ice .xmas-bulb-halo { fill: #38bdf8; }
+
+[data-theme="dark"] .xmas-bulb-red .xmas-bulb-body { filter: drop-shadow(0 0 6px #ef4444); }
+[data-theme="dark"] .xmas-bulb-green .xmas-bulb-body { filter: drop-shadow(0 0 6px #22c55e); }
+[data-theme="dark"] .xmas-bulb-gold .xmas-bulb-body { filter: drop-shadow(0 0 6px #ffd166); }
+[data-theme="dark"] .xmas-bulb-ice .xmas-bulb-body { filter: drop-shadow(0 0 6px #38bdf8); }
+
+/* ── Christmas Nav Links Centering & Hover ── */
+[data-festival="christmas"] .nav-links a,
+header[data-festival="christmas"] .nav-links a {
+  position: relative;
+  font-weight: 600;
+  padding: 6px 11px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+@media (min-width: 769px) {
+  header[data-festival="christmas"] nav,
+  [data-festival="christmas"] header nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header[data-festival="christmas"] .nav-links,
+  [data-festival="christmas"] header .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 auto;
+    position: static !important;
+    transform: none !important;
+  }
+}
+
+[data-theme="light"][data-festival="christmas"] .nav-links a,
+[data-theme="light"] header[data-festival="christmas"] .nav-links a {
+  color: #14332a;
+}
+
+[data-theme="dark"][data-festival="christmas"] .nav-links a,
+[data-theme="dark"] header[data-festival="christmas"] .nav-links a {
+  color: #ecfdf5;
+}
+
+[data-festival="christmas"] .nav-links a:hover,
+header[data-festival="christmas"] .nav-links a:hover {
+  color: #e63946 !important;
+  background: rgba(22, 163, 74, 0.12);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
+  transform: translateY(-1px);
+}
+
+[data-festival="christmas"] .nav-links a::after,
+header[data-festival="christmas"] .nav-links a::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, #e63946, #16a34a, #ffd166);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+[data-festival="christmas"] .nav-links a:hover::after,
+header[data-festival="christmas"] .nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+/* ── Christmas Buttons in Nav-Right ── */
+header[data-festival="christmas"] .nav-right,
+[data-festival="christmas"] header .nav-right {
+  margin-left: auto;
+  margin-right: -8px;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+[data-festival="christmas"] .nav-right .theme-toggle,
+header[data-festival="christmas"] .nav-right .theme-toggle,
+[data-festival="christmas"] .nav-right .recovery-btn,
+header[data-festival="christmas"] .nav-right .recovery-btn,
+[data-festival="christmas"] .nav-right .hamburger-btn,
+header[data-festival="christmas"] .nav-right .hamburger-btn {
+  background: rgba(22, 163, 74, 0.1) !important;
+  border: 1.5px solid rgba(34, 197, 94, 0.45) !important;
+  color: #16a34a !important;
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.15) !important;
+  transition: all 0.22s ease;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] [data-festival="christmas"] .nav-right .theme-toggle,
+[data-theme="dark"] header[data-festival="christmas"] .nav-right .theme-toggle,
+[data-theme="dark"] [data-festival="christmas"] .nav-right .recovery-btn,
+[data-theme="dark"] header[data-festival="christmas"] .nav-right .recovery-btn,
+[data-theme="dark"] [data-festival="christmas"] .nav-right .hamburger-btn,
+[data-theme="dark"] header[data-festival="christmas"] .nav-right .hamburger-btn {
+  color: #4ade80 !important;
+}
+
+[data-festival="christmas"] .nav-right .theme-toggle:hover,
+header[data-festival="christmas"] .nav-right .theme-toggle:hover,
+[data-festival="christmas"] .nav-right .recovery-btn:hover,
+header[data-festival="christmas"] .nav-right .recovery-btn:hover,
+[data-festival="christmas"] .nav-right .hamburger-btn:hover,
+header[data-festival="christmas"] .nav-right .hamburger-btn:hover {
+  background: rgba(230, 57, 70, 0.16) !important;
+  border-color: #e63946 !important;
+  color: #e63946 !important;
+  box-shadow: 0 0 16px rgba(230, 57, 70, 0.42) !important;
+  transform: scale(1.08);
+}
+
+[data-festival="christmas"] .nav-right .theme-toggle svg,
+header[data-festival="christmas"] .nav-right .theme-toggle svg,
+[data-festival="christmas"] .nav-right .recovery-btn svg,
+header[data-festival="christmas"] .nav-right .recovery-btn svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+[data-festival="christmas"] .nav-right .hamburger-btn .h-bar,
+[data-festival="christmas"] .nav-right .hamburger-btn span,
+header[data-festival="christmas"] .nav-right .hamburger-btn .h-bar,
+header[data-festival="christmas"] .nav-right .hamburger-btn span {
+  background: #16a34a !important;
+  transition: background 0.2s ease;
+}
+
+[data-theme="dark"] [data-festival="christmas"] .nav-right .hamburger-btn .h-bar,
+[data-theme="dark"] [data-festival="christmas"] .nav-right .hamburger-btn span,
+[data-theme="dark"] header[data-festival="christmas"] .nav-right .hamburger-btn .h-bar,
+[data-theme="dark"] header[data-festival="christmas"] .nav-right .hamburger-btn span {
+  background: #4ade80 !important;
+}
+
+[data-festival="christmas"] .nav-right .hamburger-btn:hover .h-bar,
+[data-festival="christmas"] .nav-right .hamburger-btn:hover span,
+header[data-festival="christmas"] .nav-right .hamburger-btn:hover .h-bar,
+header[data-festival="christmas"] .nav-right .hamburger-btn:hover span {
+  background: #e63946 !important;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-pom-anim,
+  .xmas-star-anim,
+  .xmas-bow-anim,
+  .xmas-bell-sway,
+  .xmas-bulb,
+  .xmas-badge-icon,
+  .xmas-badge-spark,
+  .nav-xmas-pill::before,
+  .xmas-badge-text,
+  .xmas-ornament {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Christmas Responsive Breakpoints (mirrors Diwali) ── */
+@media (max-width: 1150px) and (min-width: 769px) {
+  header[data-festival="christmas"] .nav-links a,
+  [data-festival="christmas"] header .nav-links a {
+    padding: 5px 8px;
+    font-size: 0.82rem;
+  }
+  .nav-xmas-pill { padding: 2.5px 8px; gap: 4px; }
+  .xmas-badge-script { font-size: 0.88rem; }
+  .xmas-badge-main { font-size: 0.68rem; }
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+  header[data-festival="christmas"] .nav-right {
+    gap: 9px;
+    margin-right: -4px;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .nav-xmas-left svg { width: 28px; height: 30px; }
+  .nav-xmas-gift-slot svg { width: 28px; height: 28px; }
+}
+
+@media (max-width: 920px) and (min-width: 769px) {
+  header[data-festival="christmas"] .nav-links li:last-child {
+    display: none;
+  }
+  header[data-festival="christmas"] .nav-links a {
+    padding: 5px 7px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .xmas-toran-border { height: 34px; }
+  .xmas-toran-unit { flex: 0 0 85px; width: 85px; height: 34px; }
+
+  header[data-festival="christmas"] nav.container,
+  [data-festival="christmas"] header nav.container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .nav-xmas-left { margin-left: -4px; margin-right: 2px; }
+  .nav-xmas-left svg { width: 26px; height: 28px; }
+  .nav-santa-hat { width: 30px; height: 25px; top: -11px; left: -6px; }
+
+  .nav-xmas-pill { padding: 2.5px 8px; gap: 4px; }
+  .nav-xmas-pill .xmas-badge-script { font-size: 0.88rem; }
+  .nav-xmas-pill .xmas-badge-main { font-size: 0.68rem; }
+  .nav-xmas-pill .xmas-badge-icon svg { width: 15px; height: 13px; }
+  .nav-xmas-pill .xmas-badge-spark svg { width: 8.5px; height: 8.5px; }
+
+  header[data-festival="christmas"] .nav-right {
+    margin-right: 0;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .nav-xmas-gift-slot { margin-right: 1px; }
+  .nav-xmas-gift-slot svg { width: 26px; height: 26px; }
+
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    display: flex !important;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle svg,
+  header[data-festival="christmas"] .nav-right .recovery-btn svg,
+  header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 15.5px;
+    height: 15.5px;
+  }
+}
+
+@media (max-width: 540px) {
+  header[data-festival="christmas"] nav.container,
+  [data-festival="christmas"] header nav.container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .nav-xmas-left { margin-left: 0; margin-right: 1px; }
+  .nav-xmas-left svg { width: 23px; height: 25px; }
+  .nav-santa-hat { width: 26px; height: 22px; top: -10px; left: -5px; }
+  .nav-xmas-pill .badge-prefix { display: none; }
+  .nav-xmas-pill { padding: 2px 7px; gap: 3px; }
+  .nav-xmas-pill .xmas-badge-main { font-size: 0.66rem; }
+  .nav-xmas-pill .xmas-badge-spark { display: none; }
+  .nav-xmas-gift-slot svg { width: 24px; height: 24px; }
+
+  header[data-festival="christmas"] .nav-right { gap: 4.5px; margin-right: 0; }
+  header[data-festival="christmas"] .nav-right a.theme-toggle[href="/subscribe"] { display: flex !important; }
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    width: 32px;
+    height: 32px;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle svg,
+  header[data-festival="christmas"] .nav-right .recovery-btn svg,
+  header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 14.5px;
+    height: 14.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .xmas-toran-border { height: 28px; }
+  .xmas-toran-unit { flex: 0 0 70px; width: 70px; height: 28px; }
+
+  header[data-festival="christmas"] nav.container,
+  [data-festival="christmas"] header nav.container {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .nav-xmas-pill .xmas-badge-text { display: none; }
+  .nav-xmas-pill { padding: 3.5px 6px; border-radius: 999px; gap: 2px; }
+  .nav-xmas-pill .xmas-badge-icon svg { width: 16px; height: 13px; }
+  .nav-xmas-left svg { width: 21px; height: 23px; }
+  .nav-santa-hat { width: 23px; height: 19px; top: -9px; left: -5px; }
+  .nav-xmas-gift-slot svg { width: 22px; height: 22px; }
+
+  header[data-festival="christmas"] .nav-right { gap: 3.5px; }
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    width: 30px;
+    height: 30px;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle svg,
+  header[data-festival="christmas"] .nav-right .recovery-btn svg,
+  header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+}
+
+@media (max-width: 375px) {
+  header[data-festival="christmas"] nav.container,
+  [data-festival="christmas"] header nav.container {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .nav-xmas-left svg { width: 19px; height: 21px; }
+  .nav-xmas-gift-slot svg { width: 20px; height: 20px; }
+  header[data-festival="christmas"] .nav-right { gap: 2.5px; }
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    width: 28px;
+    height: 28px;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle svg,
+  header[data-festival="christmas"] .nav-right .recovery-btn svg,
+  header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
+}
+
+@media (max-width: 340px) {
+  header[data-festival="christmas"] nav.container,
+  [data-festival="christmas"] header nav.container {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  .nav-xmas-left svg { width: 17px; height: 19px; }
+  header[data-festival="christmas"] .nav-right { gap: 2px; }
+  header[data-festival="christmas"] .nav-right .theme-toggle,
+  header[data-festival="christmas"] .nav-right .recovery-btn,
+  header[data-festival="christmas"] .nav-right .hamburger-btn {
+    width: 26px;
+    height: 26px;
+  }
+  header[data-festival="christmas"] .nav-right .theme-toggle svg,
+  header[data-festival="christmas"] .nav-right .recovery-btn svg,
+  header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 11.5px;
+    height: 11.5px;
+  }
 }

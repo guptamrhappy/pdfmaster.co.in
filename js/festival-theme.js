@@ -1,7 +1,9 @@
 /**
- * PDFMaster Festival Theme Engine — Diwali Navbar Runtime
- * In-nav theme engine: manages Left & Right dancing Diyas, interactive Anar cracker fountain,
- * cascading downward golden sparkles, and festive navbar buttons.
+ * PDFMaster Festival Theme Engine — Diwali & Christmas Navbar Runtime
+ * In-nav theme engine supporting:
+ *  - Diwali: Left & Right dancing Diyas, interactive Anar cracker fountain, golden sparkles, scalloped diya toran.
+ *  - Christmas: Knitted Santa hat on logo, glowing pine tree, interactive gift box snowburst,
+ *    60fps falling snowflakes, evergreen fairy-lights garland, and Merry Christmas pill.
  */
 
 (function () {
@@ -136,6 +138,180 @@
             </g>
           </svg>`;
       }
+    },
+
+    // ── Christmas: Santa Hat for Logo ──
+    santaHat: `
+      <svg class="xmas-santa-hat-svg" viewBox="0 0 44 36" width="38" height="31" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Soft drop shadow under hat -->
+        <ellipse cx="18" cy="27" rx="14" ry="3.5" fill="rgba(0,0,0,0.22)"/>
+        <!-- Red knitted hat body sloping right -->
+        <path d="M5 24 C6 11 16 4 28 7 C33 8 36 12 37 17 C33 14 28 13 24 14 C26 17 27 20 27 24 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1" stroke-linejoin="round"/>
+        <!-- Subtle highlight fold -->
+        <path d="M10 19 C12 11 18 8 25 9" stroke="#f87171" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+        <!-- Tail tip curving down -->
+        <path d="M27 7 C33 8 37 13 38 19 C35 19 32 17 31 15" fill="#b91c1c"/>
+        <!-- Fluffy white fur brim -->
+        <rect x="2.5" y="21.5" width="26.5" height="7" rx="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+        <circle cx="7" cy="25" r="2.2" fill="#ffffff" opacity="0.9"/>
+        <circle cx="15" cy="24.5" r="2.4" fill="#ffffff" opacity="0.9"/>
+        <circle cx="23" cy="25" r="2.2" fill="#ffffff" opacity="0.9"/>
+        <!-- Bobbing white pom-pom -->
+        <g class="xmas-pom-anim">
+          <circle cx="38" cy="20" r="4.6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+          <circle cx="36.8" cy="18.6" r="1.6" fill="#ffffff"/>
+        </g>
+      </svg>
+    `,
+
+    // ── Christmas: Glowing Miniature Pine Tree (Left of Navbar) ──
+    xmasTree: `
+      <svg class="xmas-nav-tree" viewBox="0 0 36 38" width="32" height="34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Christmas Tree">
+        <!-- Trunk -->
+        <rect x="15" y="30" width="6" height="5.5" rx="1" fill="#78350f" stroke="#451a03" stroke-width="0.8"/>
+        <!-- Bottom Tier -->
+        <path d="M18 14 L5 30.5 C5 31.2 5.6 31.5 6.3 31.5 L29.7 31.5 C30.4 31.5 31 31.2 31 30.5 Z" fill="#15803d" stroke="#14532d" stroke-width="0.9" stroke-linejoin="round"/>
+        <!-- Middle Tier -->
+        <path d="M18 9 L8 22.5 C8 23.1 8.5 23.5 9.1 23.5 L26.9 23.5 C27.5 23.5 28 23.1 28 22.5 Z" fill="#16a34a" stroke="#14532d" stroke-width="0.9" stroke-linejoin="round"/>
+        <!-- Top Tier -->
+        <path d="M18 4.5 L11.5 14.5 C11.5 15 11.9 15.5 12.5 15.5 L23.5 15.5 C24.1 15.5 24.5 15 24.5 14.5 Z" fill="#22c55e" stroke="#15803d" stroke-width="0.9" stroke-linejoin="round"/>
+        <!-- Snow tips -->
+        <path d="M11 22 Q14.5 20.5 18 22.2 Q21.5 20.5 25 22" stroke="#f0f9ff" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+        <path d="M8.5 29.8 Q13 28 18 29.8 Q23 28 27.5 29.8" stroke="#f0f9ff" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+        <!-- Twinkling Baubles -->
+        <circle class="xmas-ornament xmas-orn-1" cx="14.5" cy="18.5" r="1.8" fill="#ef4444"/>
+        <circle class="xmas-ornament xmas-orn-2" cx="21.5" cy="19.5" r="1.6" fill="#ffd166"/>
+        <circle class="xmas-ornament xmas-orn-3" cx="12" cy="27" r="2" fill="#38bdf8"/>
+        <circle class="xmas-ornament xmas-orn-4" cx="18.5" cy="25.5" r="1.8" fill="#ef4444"/>
+        <circle class="xmas-ornament xmas-orn-5" cx="24" cy="27.5" r="1.9" fill="#ffd166"/>
+        <!-- Star Topper -->
+        <g class="xmas-star-anim">
+          <path d="M18 0.5 L19.4 3.4 L22.6 3.8 L20.2 6 L20.8 9.1 L18 7.6 L15.2 9.1 L15.8 6 L13.4 3.8 L16.6 3.4 Z" fill="#ffd166" stroke="#f59e0b" stroke-width="0.6" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    `,
+
+    // ── Christmas: Interactive Gift Box (Right of Navbar — Click to Burst!) ──
+    xmasGift: `
+      <svg class="xmas-nav-gift" viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Christmas Gift">
+        <!-- Bow Loops -->
+        <g class="xmas-bow-anim">
+          <path d="M18 11 C13 3 7 6 10 10.5 C12 12 16 11.5 18 11 Z" fill="#ffd166" stroke="#d97706" stroke-width="0.9"/>
+          <path d="M18 11 C23 3 29 6 26 10.5 C24 12 20 11.5 18 11 Z" fill="#ffd166" stroke="#d97706" stroke-width="0.9"/>
+          <circle cx="18" cy="11" r="2.2" fill="#f59e0b"/>
+        </g>
+        <!-- Gift Box Body -->
+        <rect x="6" y="16" width="24" height="16.5" rx="2.5" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+        <!-- Gift Lid -->
+        <rect x="4" y="11" width="28" height="6" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+        <!-- Vertical Gold Ribbon -->
+        <rect x="15.5" y="11" width="5" height="21.5" fill="#ffd166"/>
+        <!-- Horizontal Gold Ribbon -->
+        <rect x="6" y="22.5" width="24" height="4" fill="#ffd166" opacity="0.95"/>
+        <!-- Sparkle glints -->
+        <circle cx="9.5" cy="19.5" r="1.1" fill="#ffffff" opacity="0.8"/>
+        <circle cx="26.5" cy="29" r="1" fill="#ffffff" opacity="0.65"/>
+      </svg>
+    `,
+
+    // ── Christmas: Hanging Evergreen & Fairy Lights Garland Units ──
+    xmasToranUnit: function (index) {
+      const isB = index % 2 === 1;
+      const delay1 = ((index * 0.28) % 2.2).toFixed(2);
+      const delay2 = ((index * 0.31 + 0.7) % 2.4).toFixed(2);
+      const delay3 = ((index * 0.22 + 1.2) % 2.0).toFixed(2);
+
+      if (!isB) {
+        // Unit A: Pine swag + Holly berry peak + Red bulb + Hanging Golden Bell at trough
+        return `
+          <svg class="xmas-toran-unit" viewBox="0 0 110 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="1.5" x2="110" y2="1.5" class="xmas-top-wire" />
+            <!-- Fluffy Pine Garland Swag -->
+            <path d="M 0,2 C 26,20 84,20 110,2" class="xmas-pine-swag-back" />
+            <path d="M 0,2 C 26,20 84,20 110,2" class="xmas-pine-swag" />
+            <!-- Subtle twinkling wire -->
+            <path d="M 3,4 C 28,22 82,22 107,4" class="xmas-tinsel-arc" />
+
+            <!-- Peak Holly & Red Berry Cluster -->
+            <g transform="translate(0, 2)">
+              <ellipse cx="-5" cy="2" rx="5.5" ry="2.6" transform="rotate(-22 -5 2)" class="xmas-holly-leaf" />
+              <ellipse cx="5" cy="2" rx="5.5" ry="2.6" transform="rotate(22 5 2)" class="xmas-holly-leaf" />
+              <circle cx="-1.8" cy="2.8" r="2.2" class="xmas-holly-berry" />
+              <circle cx="1.8" cy="2.8" r="2.2" class="xmas-holly-berry" />
+              <circle cx="0" cy="0.6" r="2.2" class="xmas-holly-berry" />
+            </g>
+
+            <!-- Left Mini Bulb (Frost Blue) -->
+            <g transform="translate(27, 13)" class="xmas-bulb xmas-bulb-ice" style="transform-origin: 0px 4px; animation-delay: ${delay1}s;">
+              <circle cx="0" cy="5" r="6" class="xmas-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.8" ry="3.8" class="xmas-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="xmas-bulb-core" />
+            </g>
+
+            <!-- Right Mini Bulb (Emerald Green) -->
+            <g transform="translate(83, 13)" class="xmas-bulb xmas-bulb-green" style="transform-origin: 0px 4px; animation-delay: ${delay3}s;">
+              <circle cx="0" cy="5" r="6" class="xmas-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.8" ry="3.8" class="xmas-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="xmas-bulb-core" />
+            </g>
+
+            <!-- Trough Hanging Golden Bell -->
+            <g transform="translate(55, 0)">
+              <line x1="0" y1="15" x2="0" y2="23" class="xmas-drop-cord" />
+              <g class="xmas-bell-sway" style="transform-origin: 0px 23px; animation-delay: ${delay2}s;">
+                <circle cx="0" cy="30" r="9.5" class="xmas-bell-halo" />
+                <path d="M -3,23 C -5.5,24 -6,28 -7.8,32.5 L 7.8,32.5 C 6,28 5.5,24 3,23 Z" class="xmas-bell-body" />
+                <ellipse cx="0" cy="32.5" rx="7.8" ry="1.8" class="xmas-bell-rim" />
+                <circle cx="0" cy="34.5" r="2" class="xmas-bell-clapper" />
+                <path d="M -2.2,25 C -3,27 -3.2,29 -4,31" stroke="#fff9c4" stroke-width="0.9" stroke-linecap="round" opacity="0.8"/>
+              </g>
+            </g>
+          </svg>`;
+      } else {
+        // Unit B: Pine swag + Red & Gold fairy bulbs + Hanging Crimson Ornament Bauble
+        return `
+          <svg class="xmas-toran-unit" viewBox="0 0 110 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="1.5" x2="110" y2="1.5" class="xmas-top-wire" />
+            <path d="M 0,2 C 26,20 84,20 110,2" class="xmas-pine-swag-back" />
+            <path d="M 0,2 C 26,20 84,20 110,2" class="xmas-pine-swag" />
+            <path d="M 3,4 C 28,22 82,22 107,4" class="xmas-tinsel-arc" />
+
+            <!-- Peak Holly & Red Berry Cluster -->
+            <g transform="translate(0, 2)">
+              <ellipse cx="-5" cy="2" rx="5.5" ry="2.6" transform="rotate(-22 -5 2)" class="xmas-holly-leaf" />
+              <ellipse cx="5" cy="2" rx="5.5" ry="2.6" transform="rotate(22 5 2)" class="xmas-holly-leaf" />
+              <circle cx="-1.8" cy="2.8" r="2.2" class="xmas-holly-berry" />
+              <circle cx="1.8" cy="2.8" r="2.2" class="xmas-holly-berry" />
+              <circle cx="0" cy="0.6" r="2.2" class="xmas-holly-berry" />
+            </g>
+
+            <!-- Left Mini Bulb (Warm Gold) -->
+            <g transform="translate(27, 13)" class="xmas-bulb xmas-bulb-gold" style="transform-origin: 0px 4px; animation-delay: ${delay2}s;">
+              <circle cx="0" cy="5" r="6" class="xmas-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.8" ry="3.8" class="xmas-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="xmas-bulb-core" />
+            </g>
+
+            <!-- Right Mini Bulb (Crimson Red) -->
+            <g transform="translate(83, 13)" class="xmas-bulb xmas-bulb-red" style="transform-origin: 0px 4px; animation-delay: ${delay1}s;">
+              <circle cx="0" cy="5" r="6" class="xmas-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.8" ry="3.8" class="xmas-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="xmas-bulb-core" />
+            </g>
+
+            <!-- Trough Hanging Crimson Ornament Bauble -->
+            <g transform="translate(55, 0)">
+              <line x1="0" y1="15" x2="0" y2="23" class="xmas-drop-cord" />
+              <g class="xmas-bell-sway" style="transform-origin: 0px 23px; animation-delay: ${delay3}s;">
+                <rect x="-2.5" y="22.5" width="5" height="3" rx="0.8" class="xmas-bell-rim" />
+                <circle cx="0" cy="31.5" r="9.5" class="xmas-bauble-halo" />
+                <circle cx="0" cy="31.5" r="6.5" class="xmas-bauble-body" />
+                <path d="M -5.8,31.5 Q 0,28.5 5.8,31.5" stroke="#ffd166" stroke-width="1" fill="none" opacity="0.9"/>
+                <circle cx="-2.2" cy="29" r="1.6" class="xmas-bulb-core" opacity="0.8"/>
+              </g>
+            </g>
+          </svg>`;
+      }
     }
   };
 
@@ -173,6 +349,43 @@
         }, 120);
       };
       window.addEventListener("resize", window.__diwaliToranResizeHandler, { passive: true });
+    }
+  }
+
+  // ── Render Dynamic Christmas Evergreen Lights Garland ──
+  let xmasToranResizeTimer = null;
+  function renderChristmasToran(toranEl) {
+    if (!toranEl) return;
+    const unitW = window.innerWidth <= 480 ? 70 : (window.innerWidth <= 768 ? 85 : 110);
+    const count = Math.min(42, Math.max(12, Math.ceil(window.innerWidth / unitW) + 2));
+
+    let track = toranEl.querySelector(".xmas-toran-track");
+    if (!track) {
+      track = document.createElement("div");
+      track.className = "xmas-toran-track";
+      toranEl.appendChild(track);
+    }
+
+    const currentUnits = track.querySelectorAll(".xmas-toran-unit").length;
+    if (currentUnits < count) {
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        html += FESTIVAL_ASSETS.xmasToranUnit(i);
+      }
+      track.innerHTML = html;
+    }
+
+    if (!window.__xmasToranResizeHandler) {
+      window.__xmasToranResizeHandler = () => {
+        clearTimeout(xmasToranResizeTimer);
+        xmasToranResizeTimer = setTimeout(() => {
+          const t = document.getElementById("xmasToranBorder");
+          if (t && document.documentElement.getAttribute("data-festival") === "christmas") {
+            renderChristmasToran(t);
+          }
+        }, 120);
+      };
+      window.addEventListener("resize", window.__xmasToranResizeHandler, { passive: true });
     }
   }
 
@@ -314,6 +527,196 @@
   }
 
   let activeParticleEngine = null;
+  let activeParticleType = null;
+
+  // ── 60fps Winter Snowfall & Interactive Holiday Confetti Engine ──
+  class ChristmasSnowEngine {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas && typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
+      this.flakes = [];
+      this.bursts = [];
+      this.animId = null;
+      this.isRunning = false;
+      this.maxFlakes = window.innerWidth < 480 ? 22 : (window.innerWidth < 768 ? 36 : 68);
+      this.resizeBound = () => this.resize();
+
+      this.init();
+    }
+
+    init() {
+      if (!this.canvas || !this.ctx) return;
+      this.resize();
+      window.addEventListener("resize", this.resizeBound, { passive: true });
+      this.createFlakes();
+      this.start();
+    }
+
+    resize() {
+      if (!this.canvas) return;
+      this.width = this.canvas.width = window.innerWidth;
+      this.height = this.canvas.height = window.innerHeight;
+      this.maxFlakes = window.innerWidth < 480 ? 22 : (window.innerWidth < 768 ? 36 : 68);
+    }
+
+    createFlakes() {
+      this.flakes = [];
+      for (let i = 0; i < this.maxFlakes; i++) {
+        this.flakes.push(this.newFlake(true));
+      }
+    }
+
+    newFlake(randomY = false) {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const h = this.height || window.innerHeight;
+      const depth = Math.random();
+      return {
+        x: Math.random() * (this.width || window.innerWidth),
+        y: randomY ? Math.random() * h : -12,
+        radius: depth * 2.6 + 1.2,
+        isCrystal: Math.random() > 0.72,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        speedY: depth * 1.15 + 0.55,
+        speedX: (Math.random() - 0.5) * 0.35,
+        swaySpeed: Math.random() * 0.022 + 0.01,
+        swayAngle: Math.random() * Math.PI * 2,
+        opacity: isDark ? (depth * 0.45 + 0.45) : (depth * 0.35 + 0.4)
+      };
+    }
+
+    burst(originX, originY) {
+      const colors = ["#ffffff", "#bae6fd", "#ef4444", "#22c55e", "#ffd166", "#f8fafc"];
+      for (let i = 0; i < 34; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 1.2;
+        this.bursts.push({
+          x: originX,
+          y: originY,
+          radius: Math.random() * 2.8 + 1.2,
+          speedX: Math.cos(angle) * speed,
+          speedY: Math.sin(angle) * speed + 0.8,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.012,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    drawCrystal(ctx, x, y, r, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(-Math.cos(a) * r * 1.7, -Math.sin(a) * r * 1.7);
+        ctx.lineTo(Math.cos(a) * r * 1.7, Math.sin(a) * r * 1.7);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    update() {
+      const w = this.width || window.innerWidth;
+      const h = this.height || window.innerHeight;
+
+      for (let i = 0; i < this.flakes.length; i++) {
+        const f = this.flakes[i];
+        f.swayAngle += f.swaySpeed;
+        f.rotation += f.rotSpeed;
+        f.x += f.speedX + Math.sin(f.swayAngle) * 0.48;
+        f.y += f.speedY;
+
+        if (f.y > h + 14 || f.x < -20 || f.x > w + 20) {
+          if (this.flakes.length > this.maxFlakes) {
+            this.flakes.splice(i, 1);
+            i--;
+          } else {
+            this.flakes[i] = this.newFlake(false);
+          }
+        }
+      }
+
+      for (let i = this.bursts.length - 1; i >= 0; i--) {
+        const b = this.bursts[i];
+        b.x += b.speedX;
+        b.y += b.speedY;
+        b.speedY += 0.06;
+        b.life -= b.decay;
+        if (b.life <= 0) {
+          this.bursts.splice(i, 1);
+        }
+      }
+    }
+
+    draw() {
+      if (!this.ctx) return;
+      const w = this.width || window.innerWidth;
+      const h = this.height || window.innerHeight;
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const flakeFill = isDark ? "#f0f9ff" : "#93c5fd";
+      const flakeGlow = isDark ? "#bae6fd" : "#38bdf8";
+
+      this.ctx.clearRect(0, 0, w, h);
+
+      this.ctx.strokeStyle = flakeFill;
+      this.ctx.fillStyle = flakeFill;
+      this.ctx.lineWidth = 1.05;
+      this.ctx.shadowBlur = isDark ? 6 : 3;
+      this.ctx.shadowColor = flakeGlow;
+
+      for (let i = 0; i < this.flakes.length; i++) {
+        const f = this.flakes[i];
+        this.ctx.globalAlpha = f.opacity;
+        if (f.isCrystal) {
+          this.drawCrystal(this.ctx, f.x, f.y, f.radius, f.rotation);
+        } else {
+          this.ctx.beginPath();
+          this.ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < this.bursts.length; i++) {
+        const b = this.bursts[i];
+        this.ctx.beginPath();
+        this.ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        this.ctx.fillStyle = b.color;
+        this.ctx.shadowColor = b.color;
+        this.ctx.shadowBlur = 7;
+        this.ctx.globalAlpha = Math.max(0, b.life);
+        this.ctx.fill();
+      }
+
+      this.ctx.shadowBlur = 0;
+      this.ctx.globalAlpha = 1;
+    }
+
+    start() {
+      if (this.isRunning) return;
+      this.isRunning = true;
+      const loop = () => {
+        if (!this.isRunning) return;
+        this.update();
+        this.draw();
+        this.animId = requestAnimationFrame(loop);
+      };
+      this.animId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.isRunning = false;
+      window.removeEventListener("resize", this.resizeBound);
+      if (this.animId) {
+        cancelAnimationFrame(this.animId);
+        this.animId = null;
+      }
+      if (this.ctx) {
+        this.ctx.clearRect(0, 0, this.width || 300, this.height || 68);
+      }
+    }
+  }
 
   // ── Auto-schedule Window Check (Evaluated with client/visitor timestamp) ──
   function isScheduleActive(config) {
@@ -330,7 +733,270 @@
     return true;
   }
 
-  // ── Render Diwali Theme onto the Navbar ──
+  // ── Helper: Tear down Diwali DOM elements when switching away ──
+  function cleanupDiwaliElements() {
+    const diyaLeft = document.getElementById("navDiyaLeft");
+    if (diyaLeft) {
+      diyaLeft.innerHTML = "";
+      diyaLeft.style.display = "none";
+    }
+    const diyaRight = document.getElementById("navDiyaSlot");
+    if (diyaRight) {
+      diyaRight.innerHTML = "";
+      diyaRight.style.display = "none";
+    }
+    const crackerSlot = document.getElementById("navCrackerSlot");
+    if (crackerSlot) {
+      crackerSlot.innerHTML = "";
+      crackerSlot.onclick = null;
+      crackerSlot.style.display = "none";
+    }
+    const pill = document.getElementById("navDiwaliPill");
+    if (pill) pill.style.display = "none";
+    const toran = document.getElementById("diwaliToranBorder");
+    if (toran) {
+      toran.innerHTML = "";
+      toran.style.display = "none";
+    }
+    if (window.__diwaliToranResizeHandler) {
+      window.removeEventListener("resize", window.__diwaliToranResizeHandler);
+      window.__diwaliToranResizeHandler = null;
+    }
+  }
+
+  // ── Helper: Tear down Christmas DOM elements when switching away ──
+  function cleanupChristmasElements() {
+    const xmasLeft = document.getElementById("navXmasLeft");
+    if (xmasLeft) {
+      xmasLeft.innerHTML = "";
+      xmasLeft.onclick = null;
+      xmasLeft.style.display = "none";
+    }
+    const xmasGift = document.getElementById("navXmasGiftSlot");
+    if (xmasGift) {
+      xmasGift.innerHTML = "";
+      xmasGift.onclick = null;
+      xmasGift.style.display = "none";
+    }
+    const xmasPill = document.getElementById("navXmasPill");
+    if (xmasPill) xmasPill.style.display = "none";
+    const xmasHat = document.getElementById("navLogoSantaHat");
+    if (xmasHat) xmasHat.remove();
+    const xmasToran = document.getElementById("xmasToranBorder");
+    if (xmasToran) {
+      xmasToran.innerHTML = "";
+      xmasToran.style.display = "none";
+    }
+    if (window.__xmasToranResizeHandler) {
+      window.removeEventListener("resize", window.__xmasToranResizeHandler);
+      window.__xmasToranResizeHandler = null;
+    }
+  }
+
+  function ensureStylesheet() {
+    if (!document.querySelector('link[href*="festival-theme.css"]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/css/festival-theme.css";
+      document.head.appendChild(link);
+    }
+  }
+
+  function applyForcedMode(data, htmlEl) {
+    const userManuallyToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
+    if (!userManuallyToggled && data.initialThemeMode && (data.initialThemeMode === "dark" || data.initialThemeMode === "light")) {
+      if (typeof window.PDFMasterApplyTheme === "function") {
+        window.PDFMasterApplyTheme(data.initialThemeMode);
+      } else {
+        htmlEl.setAttribute("data-theme", data.initialThemeMode);
+      }
+    }
+  }
+
+  // ── Render Active Christmas Theme onto the Navbar ──
+  function applyChristmasTheme(data, htmlEl, header) {
+    cleanupDiwaliElements();
+    if (activeParticleEngine && activeParticleType !== "christmas") {
+      activeParticleEngine.stop();
+      activeParticleEngine = null;
+      activeParticleType = null;
+    }
+
+    ensureStylesheet();
+
+    // Ensure canvas exists
+    let canvas = document.getElementById("festivalCanvas");
+    if (!canvas && data.snowfall !== false) {
+      canvas = document.createElement("canvas");
+      canvas.id = "festivalCanvas";
+      canvas.className = "festival-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(canvas);
+    }
+
+    // Set root & header attributes
+    htmlEl.setAttribute("data-festival", "christmas");
+    header.setAttribute("data-festival", "christmas");
+    applyForcedMode(data, htmlEl);
+
+    // Ensure brand-wrap helpers
+    const brandWrap = header.querySelector(".nav-brand-wrap");
+    const logo = header.querySelector(".nav-logo");
+
+    // 1. Left glowing Christmas Tree
+    const showTree = data.xmasTree !== false;
+    let xmasLeft = document.getElementById("navXmasLeft");
+    if (showTree && (brandWrap || logo)) {
+      if (!xmasLeft) {
+        xmasLeft = document.createElement("div");
+        xmasLeft.id = "navXmasLeft";
+        xmasLeft.className = "nav-xmas-left";
+        xmasLeft.setAttribute("aria-hidden", "true");
+        xmasLeft.title = "Merry Christmas! Click for snowburst ❄️";
+        if (brandWrap) {
+          brandWrap.prepend(xmasLeft);
+        } else if (logo && logo.parentNode) {
+          logo.parentNode.insertBefore(xmasLeft, logo);
+        }
+      }
+      xmasLeft.innerHTML = FESTIVAL_ASSETS.xmasTree;
+      xmasLeft.style.display = "flex";
+      xmasLeft.onclick = () => {
+        if (activeParticleEngine && typeof activeParticleEngine.burst === "function") {
+          const rect = xmasLeft.getBoundingClientRect();
+          activeParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      };
+    } else if (xmasLeft) {
+      xmasLeft.innerHTML = "";
+      xmasLeft.onclick = null;
+      xmasLeft.style.display = "none";
+    }
+
+    // 2. Santa Hat on Logo
+    const showHat = data.xmasHat !== false && data.logoDecor !== false;
+    let xmasHat = document.getElementById("navLogoSantaHat");
+    if (showHat && logo) {
+      if (!xmasHat) {
+        xmasHat = document.createElement("span");
+        xmasHat.id = "navLogoSantaHat";
+        xmasHat.className = "nav-santa-hat";
+        xmasHat.setAttribute("aria-hidden", "true");
+        xmasHat.innerHTML = FESTIVAL_ASSETS.santaHat;
+        logo.appendChild(xmasHat);
+      }
+      xmasHat.style.display = "block";
+    } else if (xmasHat) {
+      xmasHat.remove();
+    }
+
+    // 3. Merry Christmas Pill (Holly sprig + Dancing Script "Merry" + crisp "Christmas" + twinkling star)
+    const showPill = data.xmasPill !== false;
+    let xmasPill = document.getElementById("navXmasPill");
+    if (showPill && (brandWrap || logo)) {
+      if (!xmasPill) {
+        xmasPill = document.createElement("div");
+        xmasPill.id = "navXmasPill";
+        xmasPill.className = "nav-xmas-pill";
+        xmasPill.setAttribute("aria-label", "Merry Christmas");
+        xmasPill.innerHTML = `
+          <span class="xmas-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 22 18" width="18" height="15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10.5 11.5C7 10.8 4.4 12.2 2.2 14.5C1.8 11.4 3.2 8.2 6.8 6.8C8.3 6.2 9.8 7 10.8 9.2Z" fill="#15803d"/>
+              <path d="M11.5 11.5C15 10.8 17.6 12.2 19.8 14.5C20.2 11.4 18.8 8.2 15.2 6.8C13.7 6.2 12.2 7 11.2 9.2Z" fill="#16a34a"/>
+              <path d="M10 10.6C7.8 9.4 5.4 9.5 3.6 10.8" stroke="#86efac" stroke-width="0.7" stroke-linecap="round" opacity="0.65"/>
+              <path d="M12 10.6C14.2 9.4 16.6 9.5 18.4 10.8" stroke="#bbf7d0" stroke-width="0.7" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="9.2" cy="11.2" r="2.3" fill="#dc2626"/>
+              <circle cx="12.8" cy="11.2" r="2.3" fill="#ef4444"/>
+              <circle cx="11" cy="8.4" r="2.4" fill="#b91c1c"/>
+              <circle cx="8.5" cy="10.4" r="0.65" fill="#fecaca" opacity="0.9"/>
+              <circle cx="12.1" cy="10.4" r="0.65" fill="#fecaca" opacity="0.9"/>
+              <circle cx="10.3" cy="7.6" r="0.7" fill="#fee2e2" opacity="0.95"/>
+            </svg>
+          </span>
+          <span class="xmas-badge-text"><span class="badge-prefix xmas-badge-script">Merry</span><span class="xmas-badge-main">Christmas</span></span>
+          <span class="xmas-badge-spark" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 0.6C6.4 3.4 8.6 5.6 11.4 6C8.6 6.4 6.4 8.6 6 11.4C5.6 8.6 3.4 6.4 0.6 6C3.4 5.6 5.6 3.4 6 0.6Z" fill="currentColor"/>
+            </svg>
+          </span>
+        `;
+        if (brandWrap) {
+          brandWrap.appendChild(xmasPill);
+        } else if (logo && logo.parentNode) {
+          logo.parentNode.insertBefore(xmasPill, logo.nextSibling);
+        }
+      }
+      xmasPill.style.display = "inline-flex";
+    } else if (xmasPill) {
+      xmasPill.style.display = "none";
+    }
+
+    // 4. Right Interactive Gift Box
+    const showGift = data.xmasGift !== false;
+    const navRight = header.querySelector(".nav-right");
+    let xmasGift = document.getElementById("navXmasGiftSlot");
+    if (showGift && navRight) {
+      if (!xmasGift) {
+        xmasGift = document.createElement("div");
+        xmasGift.id = "navXmasGiftSlot";
+        xmasGift.className = "nav-xmas-gift-slot";
+        xmasGift.setAttribute("aria-hidden", "true");
+        xmasGift.title = "Merry Christmas! Click to unwrap festive sparkles 🎁";
+        navRight.prepend(xmasGift);
+      }
+      xmasGift.innerHTML = FESTIVAL_ASSETS.xmasGift;
+      xmasGift.style.display = "flex";
+      xmasGift.onclick = () => {
+        if (activeParticleEngine && typeof activeParticleEngine.burst === "function") {
+          const rect = xmasGift.getBoundingClientRect();
+          activeParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      };
+    } else if (xmasGift) {
+      xmasGift.innerHTML = "";
+      xmasGift.onclick = null;
+      xmasGift.style.display = "none";
+    }
+
+    // 5. Hanging Evergreen & Fairy Lights Garland
+    const showToran = data.xmasToran !== false;
+    let xmasToran = document.getElementById("xmasToranBorder");
+    if (showToran) {
+      if (!xmasToran) {
+        xmasToran = document.createElement("div");
+        xmasToran.id = "xmasToranBorder";
+        xmasToran.className = "xmas-toran-border";
+        xmasToran.setAttribute("aria-hidden", "true");
+        header.appendChild(xmasToran);
+      }
+      xmasToran.style.display = "flex";
+      renderChristmasToran(xmasToran);
+    } else if (xmasToran) {
+      xmasToran.innerHTML = "";
+      xmasToran.style.display = "none";
+    }
+
+    // 6. Start 60fps Snowfall Engine (paused once user selects a file)
+    lastAppliedConfig = data;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (canvas && data.snowfall !== false && !prefersReducedMotion && !particlesPausedByFile) {
+      canvas.style.display = "block";
+      if (!activeParticleEngine) {
+        activeParticleEngine = new ChristmasSnowEngine(canvas);
+        activeParticleType = "christmas";
+      }
+    } else {
+      if (activeParticleEngine) {
+        activeParticleEngine.stop();
+        activeParticleEngine = null;
+        activeParticleType = null;
+      }
+      if (canvas) canvas.style.display = "none";
+    }
+  }
+
+  // ── Render Active Festival Theme onto the Navbar ──
   function applyTheme(data) {
     if (!data || !data.active || !data.theme || data.theme === "none" || !isScheduleActive(data)) {
       cleanupTheme();
@@ -342,13 +1008,21 @@
 
     if (!header) return;
 
-    // Auto-ensure festival-theme.css stylesheet is loaded
-    if (!document.querySelector('link[href*="festival-theme.css"]')) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "/css/festival-theme.css";
-      document.head.appendChild(link);
+    if (data.theme === "christmas") {
+      applyChristmasTheme(data, htmlEl, header);
+      return;
     }
+
+    // Switch cleanly from Christmas if previously active
+    cleanupChristmasElements();
+    if (activeParticleEngine && activeParticleType !== "diwali") {
+      activeParticleEngine.stop();
+      activeParticleEngine = null;
+      activeParticleType = null;
+    }
+
+    // Auto-ensure festival-theme.css stylesheet is loaded
+    ensureStylesheet();
 
     // Auto-ensure Toran Border element exists in header
     let toran = document.getElementById("diwaliToranBorder");
@@ -491,61 +1165,41 @@
       renderDiwaliToran(toran);
     }
 
-    // 6. Start Cascading Golden Falling Sparkles Canvas
+    // 6. Start Cascading Golden Falling Sparkles Canvas (paused once user selects a file)
+    lastAppliedConfig = data;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (canvas && data.snowfall !== false && !prefersReducedMotion) {
+    if (canvas && data.snowfall !== false && !prefersReducedMotion && !particlesPausedByFile) {
       canvas.style.display = "block";
       if (!activeParticleEngine) {
         activeParticleEngine = new DiwaliParticleEngine(canvas);
+        activeParticleType = "diwali";
       }
-    } else if (activeParticleEngine) {
-      activeParticleEngine.stop();
-      activeParticleEngine = null;
+    } else {
+      if (activeParticleEngine) {
+        activeParticleEngine.stop();
+        activeParticleEngine = null;
+        activeParticleType = null;
+      }
       if (canvas) canvas.style.display = "none";
     }
   }
 
   function cleanupTheme() {
+    lastAppliedConfig = null;
+    document.documentElement.classList.remove("fest-particles-paused");
     document.documentElement.removeAttribute("data-festival");
     const header = document.querySelector("header");
     if (header) header.removeAttribute("data-festival");
     const canvas = document.getElementById("festivalCanvas");
     if (canvas) canvas.style.display = "none";
 
-    const diyaLeft = document.getElementById("navDiyaLeft");
-    if (diyaLeft) {
-      diyaLeft.innerHTML = "";
-      diyaLeft.style.display = "none";
-    }
-
-    const diyaRight = document.getElementById("navDiyaSlot");
-    if (diyaRight) {
-      diyaRight.innerHTML = "";
-      diyaRight.style.display = "none";
-    }
-
-    const crackerSlot = document.getElementById("navCrackerSlot");
-    if (crackerSlot) {
-      crackerSlot.innerHTML = "";
-      crackerSlot.style.display = "none";
-    }
-
-    const pill = document.getElementById("navDiwaliPill");
-    if (pill) pill.style.display = "none";
-
-    const toran = document.getElementById("diwaliToranBorder");
-    if (toran) {
-      toran.innerHTML = "";
-      toran.style.display = "none";
-    }
-    if (window.__diwaliToranResizeHandler) {
-      window.removeEventListener("resize", window.__diwaliToranResizeHandler);
-      window.__diwaliToranResizeHandler = null;
-    }
+    cleanupDiwaliElements();
+    cleanupChristmasElements();
 
     if (activeParticleEngine) {
       activeParticleEngine.stop();
       activeParticleEngine = null;
+      activeParticleType = null;
     }
 
     const floatingBadge = document.getElementById("festPreviewFloatingBadge");
@@ -567,15 +1221,24 @@
   function renderFloatingPreviewBadge(theme = "diwali") {
     if (document.getElementById("festPreviewFloatingBadge")) return;
     const isDefault = (theme === "none" || theme === "default");
-    const label = isDefault 
+    const isXmas = theme === "christmas";
+    const label = isDefault
       ? `<span>⚡ <strong>Standard Clean Navbar Preview Active</strong></span>`
-      : `<span>🪔 <strong>Diwali Festive Preview Active</strong> (Browsing Website)</span>`;
+      : isXmas
+        ? `<span>🎄 <strong>Christmas Festive Preview Active</strong> (Browsing Website)</span>`
+        : `<span>🪔 <strong>Diwali Festive Preview Active</strong> (Browsing Website)</span>`;
+    const badgeBg = isXmas ? "#0b1a16" : "#120a0e";
+    const borderCol = isXmas ? "rgba(34, 197, 94, 0.6)" : "rgba(255, 179, 0, 0.6)";
+    const shadowCol = isXmas ? "rgba(22, 163, 74, 0.35)" : "rgba(255, 145, 0, 0.35)";
+    const btnBg = isXmas ? "rgba(220, 38, 38, 0.25)" : "rgba(255, 179, 0, 0.25)";
+    const btnBorder = isXmas ? "rgba(248, 113, 113, 0.55)" : "rgba(255, 179, 0, 0.5)";
+    const btnText = isXmas ? "#fecaca" : "#ffeb3b";
     const badge = document.createElement("div");
     badge.id = "festPreviewFloatingBadge";
     badge.innerHTML = `
-      <div style="position: fixed; bottom: 18px; right: 18px; z-index: 99999; background: #120a0e; color: #ffffff; padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 25px rgba(255,145,0,0.35); display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border: 1.5px solid rgba(255,179,0,0.6);">
+      <div style="position: fixed; bottom: 18px; right: 18px; z-index: 99999; background: ${badgeBg}; color: #ffffff; padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 25px ${shadowCol}; display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border: 1.5px solid ${borderCol};">
         ${label}
-        <button id="festExitPreviewBtn" style="background: rgba(255,179,0,0.25); border: 1px solid rgba(255,179,0,0.5); color: #ffeb3b; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.74rem; font-weight: 700; transition: all 0.2s;">Exit Preview</button>
+        <button id="festExitPreviewBtn" style="background: ${btnBg}; border: 1px solid ${btnBorder}; color: ${btnText}; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.74rem; font-weight: 700; transition: all 0.2s;">Exit Preview</button>
       </div>
     `;
     document.body.appendChild(badge);
@@ -610,6 +1273,12 @@
         mascotAnimation: true,
         crackerAnimation: true,
         snowfall: true,
+        logoDecor: true,
+        xmasHat: true,
+        xmasTree: true,
+        xmasGift: true,
+        xmasToran: true,
+        xmasPill: true,
         initialThemeMode: "dark"
       };
 
@@ -713,9 +1382,154 @@
     }
   }
 
+  // ── Pause falling sparkles/snow once a user selects, drops, or restores a file ──
+  let particlesPausedByFile = false;
+  let lastAppliedConfig = null;
+  let workspaceObserver = null;
+
+  const WORKSPACE_IDS = [
+    "workspace",
+    "reorderWorkspace",
+    "workspaceView",
+    "editor-wrap",
+    "toolArea",
+    "compareStudio",
+    "scannerStudio",
+    "previewSec"
+  ];
+  const HAS_FILE_IDS = ["uploadZone", "slotA", "slotB"];
+  const HIDDEN_UPLOAD_IDS = ["uploadArea"];
+
+  function isElVisible(el) {
+    if (!el || el.hidden || (el.classList && el.classList.contains("hidden"))) return false;
+    if (el.style && el.style.display === "none") return false;
+    if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      try {
+        return window.getComputedStyle(el).display !== "none";
+      } catch (_) {}
+    }
+    return Boolean(el.classList && el.classList.contains("active"));
+  }
+
+  function isWorkspaceActive() {
+    for (let i = 0; i < WORKSPACE_IDS.length; i++) {
+      const el = document.getElementById(WORKSPACE_IDS[i]);
+      if (el && isElVisible(el)) return true;
+    }
+    for (let i = 0; i < HAS_FILE_IDS.length; i++) {
+      const el = document.getElementById(HAS_FILE_IDS[i]);
+      if (el && el.classList && el.classList.contains("has-file")) return true;
+    }
+    for (let i = 0; i < HIDDEN_UPLOAD_IDS.length; i++) {
+      const el = document.getElementById(HIDDEN_UPLOAD_IDS[i]);
+      if (el && (el.hidden || (el.style && el.style.display === "none"))) return true;
+    }
+    return false;
+  }
+
+  function disconnectWorkspaceObserver() {
+    if (workspaceObserver) {
+      workspaceObserver.disconnect();
+      workspaceObserver = null;
+    }
+  }
+
+  function pauseParticlesForFile() {
+    if (particlesPausedByFile) return;
+    particlesPausedByFile = true;
+    disconnectWorkspaceObserver();
+    document.documentElement.classList.add("fest-particles-paused");
+    if (activeParticleEngine) {
+      activeParticleEngine.stop();
+      activeParticleEngine = null;
+      activeParticleType = null;
+    }
+    const canvas = document.getElementById("festivalCanvas");
+    if (canvas) canvas.style.display = "none";
+  }
+
+  function checkWorkspaceAndPause() {
+    if (!particlesPausedByFile && isWorkspaceActive()) {
+      pauseParticlesForFile();
+      return true;
+    }
+    return false;
+  }
+
+  function observeToolWorkspaces() {
+    if (particlesPausedByFile || workspaceObserver || typeof MutationObserver !== "function") return;
+    if (checkWorkspaceAndPause()) return;
+
+    const targets = [];
+    WORKSPACE_IDS.concat(HAS_FILE_IDS, HIDDEN_UPLOAD_IDS).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && targets.indexOf(el) === -1) targets.push(el);
+    });
+    if (!targets.length) return;
+
+    workspaceObserver = new MutationObserver(() => {
+      checkWorkspaceAndPause();
+    });
+    targets.forEach((el) => {
+      workspaceObserver.observe(el, {
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden"]
+      });
+    });
+  }
+
+  function resumeParticles() {
+    if (!particlesPausedByFile) return;
+    particlesPausedByFile = false;
+    document.documentElement.classList.remove("fest-particles-paused");
+    if (lastAppliedConfig) {
+      applyTheme(lastAppliedConfig);
+    }
+    observeToolWorkspaces();
+  }
+
+  function bindFileSelectionPause() {
+    // Capture-phase listeners catch every tool's <input type="file"> and drag-and-drop
+    document.addEventListener(
+      "change",
+      (e) => {
+        const t = e.target;
+        if (t && t.tagName === "INPUT" && t.type === "file" && t.files && t.files.length > 0) {
+          pauseParticlesForFile();
+        }
+      },
+      true
+    );
+
+    document.addEventListener(
+      "drop",
+      (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          pauseParticlesForFile();
+        }
+      },
+      true
+    );
+
+    // Watch tool workspace visibility to also pause on IndexedDB session restore / recovery
+    observeToolWorkspaces();
+  }
+
+  if (typeof window !== "undefined") {
+    window.PDFMasterFestivalParticles = {
+      pause: pauseParticlesForFile,
+      resume: resumeParticles
+    };
+  }
+
   // Auto-init on DOM Ready
+  bindFileSelectionPause();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncTheme);
+    document.addEventListener("DOMContentLoaded", () => {
+      observeToolWorkspaces();
+      syncTheme();
+    });
   } else {
     syncTheme();
   }
