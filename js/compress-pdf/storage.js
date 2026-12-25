@@ -70,8 +70,13 @@
     try {
       const db = await openDB();
       if (!db.objectStoreNames.contains("rendered_pages")) return;
-      const tx = db.transaction(["rendered_pages"], "readwrite");
-      tx.objectStore("rendered_pages").clear();
+      await new Promise((resolve) => {
+        const tx = db.transaction(["rendered_pages"], "readwrite");
+        tx.objectStore("rendered_pages").clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      });
     } catch (err) {
       console.warn("IndexedDB clear rendered_pages failed:", err);
     }
@@ -81,8 +86,13 @@
     try {
       const db = await openDB();
       if (!db.objectStoreNames.contains("rendered_pages")) return;
-      const tx = db.transaction(["rendered_pages"], "readwrite");
-      tx.objectStore("rendered_pages").delete(pageNum);
+      await new Promise((resolve) => {
+        const tx = db.transaction(["rendered_pages"], "readwrite");
+        tx.objectStore("rendered_pages").delete(pageNum);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      });
     } catch (_) {}
   }
 

@@ -25,7 +25,19 @@
       state.hardwareConfig ||
       (device && device.detectHardwareCapabilities
         ? device.detectHardwareCapabilities()
-        : { targetConcurrency: 4, estimatedRamGb: 4, profileName: "Balanced" });
+        : {
+            tier: "Adaptive",
+            startConcurrency: 10,
+            minConcurrency: 1,
+            maxConcurrency: 16,
+            targetConcurrency: 10,
+            maxPendingBuffer: 18,
+            maxPoolCapacity: 16,
+            maxCanvasDimension: 3200,
+            maxRamBufferBytes: 64 * 1024 * 1024,
+            workerCleanupInterval: 40,
+            interPageYieldDelayMs: 0,
+          });
     state.hardwareConfig = hwConfig;
 
     ui.showLoadingModal(
@@ -34,6 +46,11 @@
       "Preparing document compression…",
       5,
     );
+
+    let usedDbSpill = false;
+    let trackedBytesThisRun = 0;
+    let governor = null;
+    const completedPageMap = new Map(); // pageNum -> { origViewport, storedInDb, fallbackBlob, byteSize }
 
     try {
       let outBlob;
@@ -72,19 +89,49 @@
         // ==================================================
         //  MODE B: MULTI-PAGE ADAPTIVE CONCURRENT DOWNSAMPLING PIPELINE
         // ==================================================
-        if (storage && storage.clearRenderedPagesFromDB) {
-          await storage.clearRenderedPagesFromDB();
-        }
-
         const newDoc = await PDFLib.PDFDocument.create();
         const total = state.totalPages;
         const targetDpi = Math.max(50, settings.dpi || 144);
         const scale = targetDpi / 72;
         const quality = Math.max(0.15, Math.min(0.95, settings.quality));
 
-        // Configure hardware-calibrated parallel concurrency pipeline
-        const targetMaxConcurrency = hwConfig.targetConcurrency;
-        let currentConcurrency = targetMaxConcurrency;
+        // Configure spoof-proof memory-headroom + throughput adaptive governor
+        governor =
+          health && health.createAdaptiveGovernor
+            ? health.createAdaptiveGovernor({
+                startConcurrency:
+                  hwConfig.startConcurrency || hwConfig.targetConcurrency || 10,
+                minConcurrency: hwConfig.minConcurrency || 1,
+                maxConcurrency: hwConfig.maxConcurrency || 16,
+              })
+            : null;
+        if (governor) governor.start();
+        let currentConcurrency =
+          hwConfig.startConcurrency || hwConfig.targetConcurrency || 10;
+
+        // Safe drain helper so PDF.js cleanup() frees memory without throwing mid-render
+        const flushInterval = hwConfig.workerCleanupInterval || 40;
+        let pagesSinceCleanup = 0;
+        const drainAndCleanup = async (keepLoadedFonts = true) => {
+          if (inFlightRenders.size > 0) {
+            const settled = await Promise.allSettled(
+              Array.from(inFlightRenders.values()),
+            );
+            const failed = settled.find((r) => r.status === "rejected");
+            if (failed) throw failed.reason;
+          }
+          if (state.pdfJsDoc && typeof state.pdfJsDoc.cleanup === "function") {
+            try {
+              await state.pdfJsDoc.cleanup(keepLoadedFonts);
+            } catch (_) {}
+          }
+          pagesSinceCleanup = 0;
+        };
+
+        // Keep compressed JPEG blobs in RAM when healthy; spill to IndexedDB only under pressure
+        const maxRamBufferBytes =
+          hwConfig.maxRamBufferBytes || 64 * 1024 * 1024;
+        let pendingBlobBytes = 0;
 
         let nextPageToRender = 1;
         let nextPageToEmbed = 1;
@@ -92,7 +139,6 @@
         let lastYieldTime = performance.now();
 
         const inFlightRenders = new Map(); // pageNum -> Promise
-        const completedPageMap = new Map(); // pageNum -> { origViewport, storedInDb, fallbackBlob }
 
         // Individual Page Render Task
         const executePageRender = async (pageNum) => {
@@ -146,24 +192,44 @@
             const jpegBlob = await new Promise((res) =>
               slot.canvas.toBlob(res, "image/jpeg", quality),
             );
+            if (!jpegBlob) {
+              throw new Error(`Failed to encode page ${pageNum} as JPEG.`);
+            }
 
-            // Persist rendered page blob directly into IndexedDB disk storage to keep heap flat
-            const pageData = {
-              pageNum,
-              width: origViewport.width,
-              height: origViewport.height,
-              jpegBlob,
-            };
-            const storedOk = storage
-              ? await storage.storeRenderedPageInDB(pageNum, pageData)
-              : false;
-            canvasPool.addTrackedBytes(jpegBlob.size);
+            const byteSize = jpegBlob.size;
+            const currentMetrics = health.sampleHealthMetrics();
+            const shouldSpillToDb =
+              Boolean(storage && storage.storeRenderedPageInDB) &&
+              (currentMetrics.isWarning ||
+                currentMetrics.isCritical ||
+                pendingBlobBytes + byteSize > maxRamBufferBytes);
+
+            let storedOk = false;
+            if (shouldSpillToDb) {
+              const pageData = {
+                pageNum,
+                width: origViewport.width,
+                height: origViewport.height,
+                jpegBlob,
+              };
+              storedOk = await storage.storeRenderedPageInDB(pageNum, pageData);
+              if (storedOk) {
+                usedDbSpill = true;
+              }
+            }
+
+            if (!storedOk) {
+              pendingBlobBytes += byteSize;
+            }
+            trackedBytesThisRun += byteSize;
+            canvasPool.addTrackedBytes(byteSize);
 
             return {
               pageNum,
               origViewport,
               storedInDb: storedOk,
               fallbackBlob: storedOk ? null : jpegBlob,
+              byteSize,
             };
           } finally {
             if (slot) canvasPool.releaseCanvasSlot(slot);
@@ -173,34 +239,40 @@
 
         // Sliding window pipeline execution
         while (nextPageToEmbed <= total) {
-          // 1. Health check & adaptive governor (Memory Headroom)
+          // 1. Health check & adaptive AIMD + frame-watchdog governor
           const metrics = health.sampleHealthMetrics();
 
-          if (metrics.isCritical) {
-            // Critical memory pressure (<20% free): drop to 1 to guarantee zero crashes
+          if (governor) {
+            const govState = governor.onTick(metrics);
+            currentConcurrency = govState.concurrency;
+            if (govState.action === "critical") {
+              await drainAndCleanup(false);
+              canvasPool.purgeCanvasSlotPool();
+              await new Promise((r) => setTimeout(r, 40));
+            } else if (govState.action === "warning") {
+              await new Promise((r) => setTimeout(r, 15));
+            }
+          } else if (metrics.isCritical) {
             currentConcurrency = 1;
+            await drainAndCleanup(false);
             canvasPool.purgeCanvasSlotPool();
             await new Promise((r) => setTimeout(r, 40));
           } else if (metrics.isWarning) {
-            // Moderate memory pressure (20% - 35% free): scale down safely (half capacity)
-            currentConcurrency = Math.max(
-              2,
-              Math.floor(targetMaxConcurrency / 2),
-            );
+            currentConcurrency = Math.max(1, Math.floor(currentConcurrency / 2));
             await new Promise((r) => setTimeout(r, 15));
-          } else {
-            // Memory healthy: run at full hardware tier concurrency
-            currentConcurrency = targetMaxConcurrency;
           }
 
-          // Strict pending buffer limit to prevent RAM accumulation while feeding parallel workers
+          // Strict pending buffer limit to prevent RAM accumulation while feeding the pipeline
           const maxPendingBuffer = Math.min(
-            hwConfig.maxPendingBuffer,
-            Math.max(3, currentConcurrency + 2),
+            hwConfig.maxPendingBuffer || 18,
+            Math.max(4, currentConcurrency + 2),
           );
 
-          // 2. Dispatch tasks up to currentConcurrency while buffer is not full
+          // 2. Dispatch tasks up to currentConcurrency while buffer is not full (skip if draining for cleanup)
+          const needsPeriodicCleanup =
+            pagesSinceCleanup >= flushInterval && nextPageToEmbed <= total;
           while (
+            !needsPeriodicCleanup &&
             inFlightRenders.size < currentConcurrency &&
             nextPageToRender <= total &&
             completedPageMap.size < maxPendingBuffer
@@ -230,6 +302,11 @@
               pageRecord = await storage.getRenderedPageFromDB(nextPageToEmbed);
             }
             const blob = pageRecord ? pageRecord.jpegBlob : item.fallbackBlob;
+            if (!blob) {
+              throw new Error(
+                `Missing rendered JPEG data for page ${nextPageToEmbed}.`,
+              );
+            }
             const jpegBytes = new Uint8Array(await blob.arrayBuffer());
 
             const embeddedImg = await newDoc.embedJpg(jpegBytes);
@@ -244,36 +321,34 @@
               height: item.origViewport.height,
             });
 
-            // Clean up DB entry for this page immediately to minimize storage footprint
+            // Clean up DB entry for this page immediately only when spilled to IndexedDB
             if (item.storedInDb && storage) {
-              storage.deleteRenderedPageFromDB(nextPageToEmbed);
+              await storage.deleteRenderedPageFromDB(nextPageToEmbed);
+            } else {
+              pendingBlobBytes = Math.max(0, pendingBlobBytes - item.byteSize);
             }
 
             // Immediately dereference buffer so browser GC can reclaim memory
-            if (blob) {
-              canvasPool.removeTrackedBytes(blob.size);
-            }
+            trackedBytesThisRun = Math.max(
+              0,
+              trackedBytesThisRun - item.byteSize,
+            );
+            canvasPool.removeTrackedBytes(item.byteSize);
             pageRecord = null;
             item.fallbackBlob = null;
 
             pagesProcessedCount++;
+            pagesSinceCleanup++;
             nextPageToEmbed++;
+            if (governor) {
+              currentConcurrency = governor.onPageComplete(metrics);
+            }
 
             const pct = Math.round(10 + (pagesProcessedCount / total) * 80);
             ui.updateLoadingProgress(
               pct,
               `Downsampling page ${pagesProcessedCount} of ${total} (${targetDpi} DPI)…`,
             );
-
-            // Periodically flush PDF.js Web Worker cache to release decoded textures
-            const flushInterval = hwConfig.workerCleanupInterval || 5;
-            if (
-              pagesProcessedCount % flushInterval === 0 &&
-              state.pdfJsDoc &&
-              typeof state.pdfJsDoc.cleanup === "function"
-            ) {
-              state.pdfJsDoc.cleanup();
-            }
 
             // Yield if critical to allow GC sweep
             if (metrics.isCritical) {
@@ -283,6 +358,11 @@
                 setTimeout(r, hwConfig.interPageYieldDelayMs),
               );
             }
+          }
+
+          // 4. Clean periodic drain + PDF.js cache flush (keeps fonts warm & memory flat on 1,000+ page PDFs)
+          if (needsPeriodicCleanup && inFlightRenders.size === 0) {
+            await drainAndCleanup(true);
           }
 
 
@@ -370,8 +450,17 @@
         "error",
       );
     } finally {
+      if (governor) {
+        governor.stop();
+        state.lastAdaptiveStats = governor.getStats();
+      }
+      completedPageMap.clear();
+      if (trackedBytesThisRun > 0) {
+        canvasPool.removeTrackedBytes(trackedBytesThisRun);
+        trackedBytesThisRun = 0;
+      }
       canvasPool.purgeCanvasSlotPool();
-      if (storage && storage.clearRenderedPagesFromDB) {
+      if (usedDbSpill && storage && storage.clearRenderedPagesFromDB) {
         await storage.clearRenderedPagesFromDB();
       }
     }
