@@ -29,7 +29,7 @@
       maxPoolCapacity: 16,
       maxCanvasDimension: 3200,
       maxRamBufferBytes: 64 * 1024 * 1024,
-      workerCleanupInterval: 40,
+      workerCleanupInterval: 200,
       interPageYieldDelayMs: 0,
     };
   }

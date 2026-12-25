@@ -35,7 +35,7 @@
             maxPoolCapacity: 16,
             maxCanvasDimension: 3200,
             maxRamBufferBytes: 64 * 1024 * 1024,
-            workerCleanupInterval: 40,
+            workerCleanupInterval: 200,
             interPageYieldDelayMs: 0,
           });
     state.hardwareConfig = hwConfig;
@@ -49,8 +49,11 @@
 
     let usedDbSpill = false;
     let trackedBytesThisRun = 0;
+    let cleanupCount = 0;
+    let totalCleanupMs = 0;
     let governor = null;
     const completedPageMap = new Map(); // pageNum -> { origViewport, storedInDb, fallbackBlob, byteSize }
+    const embeddedPageMap = new Map(); // pageNum -> { embeddedImg, origViewport }
 
     try {
       let outBlob;
@@ -109,10 +112,19 @@
         let currentConcurrency =
           hwConfig.startConcurrency || hwConfig.targetConcurrency || 10;
 
+        let nextPageToRender = 1;
+        let nextPageToEmbed = 1;
+        let pagesProcessedCount = 0;
+        let lastYieldTime = performance.now();
+
+        const inFlightRenders = new Map(); // pageNum -> Promise
+
         // Safe drain helper so PDF.js cleanup() frees memory without throwing mid-render
-        const flushInterval = hwConfig.workerCleanupInterval || 40;
-        let pagesSinceCleanup = 0;
+        const flushInterval = hwConfig.workerCleanupInterval || 200;
+        const warningCleanupCooldownPages = 12;
+        let lastCleanupRenderPage = nextPageToRender;
         const drainAndCleanup = async (keepLoadedFonts = true) => {
+          const drainStart = performance.now();
           if (inFlightRenders.size > 0) {
             const settled = await Promise.allSettled(
               Array.from(inFlightRenders.values()),
@@ -125,20 +137,20 @@
               await state.pdfJsDoc.cleanup(keepLoadedFonts);
             } catch (_) {}
           }
-          pagesSinceCleanup = 0;
+          cleanupCount++;
+          totalCleanupMs += performance.now() - drainStart;
+          // Anchor cooldown to nextPageToRender so already-rendered pages embedded
+          // right after the drain cannot immediately trigger another drain.
+          lastCleanupRenderPage = nextPageToRender;
+          if (governor && typeof governor.markPause === "function") {
+            governor.markPause();
+          }
         };
 
         // Keep compressed JPEG blobs in RAM when healthy; spill to IndexedDB only under pressure
         const maxRamBufferBytes =
           hwConfig.maxRamBufferBytes || 64 * 1024 * 1024;
         let pendingBlobBytes = 0;
-
-        let nextPageToRender = 1;
-        let nextPageToEmbed = 1;
-        let pagesProcessedCount = 0;
-        let lastYieldTime = performance.now();
-
-        const inFlightRenders = new Map(); // pageNum -> Promise
 
         // Individual Page Render Task
         const executePageRender = async (pageNum) => {
@@ -242,24 +254,57 @@
           // 1. Health check & adaptive AIMD + frame-watchdog governor
           const metrics = health.sampleHealthMetrics();
 
+          const renderedSinceCleanup = nextPageToRender - lastCleanupRenderPage;
+          let didDrainThisTick = false;
           if (governor) {
             const govState = governor.onTick(metrics);
             currentConcurrency = govState.concurrency;
             if (govState.action === "critical") {
               await drainAndCleanup(false);
+              didDrainThisTick = true;
               canvasPool.purgeCanvasSlotPool();
               await new Promise((r) => setTimeout(r, 40));
             } else if (govState.action === "warning") {
-              await new Promise((r) => setTimeout(r, 15));
+              if (
+                nextPageToRender <= total &&
+                renderedSinceCleanup >= warningCleanupCooldownPages
+              ) {
+                await drainAndCleanup(true);
+                didDrainThisTick = true;
+              } else {
+                await new Promise((r) => setTimeout(r, 15));
+              }
             }
           } else if (metrics.isCritical) {
             currentConcurrency = 1;
             await drainAndCleanup(false);
+            didDrainThisTick = true;
             canvasPool.purgeCanvasSlotPool();
             await new Promise((r) => setTimeout(r, 40));
           } else if (metrics.isWarning) {
             currentConcurrency = Math.max(1, Math.floor(currentConcurrency / 2));
-            await new Promise((r) => setTimeout(r, 15));
+            if (
+              nextPageToRender <= total &&
+              renderedSinceCleanup >= warningCleanupCooldownPages
+            ) {
+              await drainAndCleanup(true);
+              didDrainThisTick = true;
+            } else {
+              await new Promise((r) => setTimeout(r, 15));
+            }
+          }
+
+          // Safety drain only when not already drained this tick (wider cap when heap API is available)
+          const safetyFlushInterval = metrics.hasPerformanceMemory
+            ? flushInterval
+            : Math.min(flushInterval, 100);
+          if (
+            !didDrainThisTick &&
+            nextPageToRender <= total &&
+            renderedSinceCleanup >= safetyFlushInterval
+          ) {
+            await drainAndCleanup(true);
+            didDrainThisTick = true;
           }
 
           // Strict pending buffer limit to prevent RAM accumulation while feeding the pipeline
@@ -268,14 +313,12 @@
             Math.max(4, currentConcurrency + 2),
           );
 
-          // 2. Dispatch tasks up to currentConcurrency while buffer is not full (skip if draining for cleanup)
-          const needsPeriodicCleanup =
-            pagesSinceCleanup >= flushInterval && nextPageToEmbed <= total;
+          // 2. Dispatch tasks up to currentConcurrency while buffers are not full
           while (
-            !needsPeriodicCleanup &&
             inFlightRenders.size < currentConcurrency &&
             nextPageToRender <= total &&
-            completedPageMap.size < maxPendingBuffer
+            completedPageMap.size < maxPendingBuffer &&
+            embeddedPageMap.size < 64
           ) {
             const p = nextPageToRender++;
             const pPromise = executePageRender(p)
@@ -290,55 +333,73 @@
             inFlightRenders.set(p, pPromise);
           }
 
-          // 3. Sequentially embed ready pages in strict ascending order (1, 2, 3...)
+          // 3a. Eagerly embed EVERY ready page immediately (prevents head-of-line blocking behind a slow page)
           let didEmbedAny = false;
-          while (completedPageMap.has(nextPageToEmbed)) {
-            didEmbedAny = true;
-            const item = completedPageMap.get(nextPageToEmbed);
-            completedPageMap.delete(nextPageToEmbed);
+          if (completedPageMap.size > 0) {
+            const readyEntries = Array.from(completedPageMap.entries());
+            completedPageMap.clear();
+            for (const [readyPageNum, item] of readyEntries) {
+              didEmbedAny = true;
 
-            let pageRecord = null;
-            if (item.storedInDb && storage) {
-              pageRecord = await storage.getRenderedPageFromDB(nextPageToEmbed);
-            }
-            const blob = pageRecord ? pageRecord.jpegBlob : item.fallbackBlob;
-            if (!blob) {
-              throw new Error(
-                `Missing rendered JPEG data for page ${nextPageToEmbed}.`,
+              let pageRecord = null;
+              if (item.storedInDb && storage) {
+                pageRecord = await storage.getRenderedPageFromDB(readyPageNum);
+              }
+              const blob = pageRecord ? pageRecord.jpegBlob : item.fallbackBlob;
+              if (!blob) {
+                throw new Error(
+                  `Missing rendered JPEG data for page ${readyPageNum}.`,
+                );
+              }
+              const jpegBytes = new Uint8Array(await blob.arrayBuffer());
+
+              const embeddedImg = await newDoc.embedJpg(jpegBytes);
+              embeddedPageMap.set(readyPageNum, {
+                embeddedImg,
+                origViewport: item.origViewport,
+              });
+
+              // Clean up DB entry immediately only when spilled to IndexedDB
+              if (item.storedInDb && storage) {
+                await storage.deleteRenderedPageFromDB(readyPageNum);
+              } else {
+                pendingBlobBytes = Math.max(0, pendingBlobBytes - item.byteSize);
+              }
+
+              // Immediately dereference raw blob buffer so browser GC can reclaim memory
+              trackedBytesThisRun = Math.max(
+                0,
+                trackedBytesThisRun - item.byteSize,
               );
-            }
-            const jpegBytes = new Uint8Array(await blob.arrayBuffer());
+              canvasPool.removeTrackedBytes(item.byteSize);
+              pageRecord = null;
+              item.fallbackBlob = null;
 
-            const embeddedImg = await newDoc.embedJpg(jpegBytes);
+              const nowEmbed = performance.now();
+              if (nowEmbed - lastYieldTime > 16) {
+                await new Promise((r) => setTimeout(r, 0));
+                lastYieldTime = performance.now();
+              }
+            }
+          }
+
+          // 3b. Add pages to the PDF document in strict ascending order (1, 2, 3...)
+          while (embeddedPageMap.has(nextPageToEmbed)) {
+            const entry = embeddedPageMap.get(nextPageToEmbed);
+            embeddedPageMap.delete(nextPageToEmbed);
+
             const newPage = newDoc.addPage([
-              item.origViewport.width,
-              item.origViewport.height,
+              entry.origViewport.width,
+              entry.origViewport.height,
             ]);
-            newPage.drawImage(embeddedImg, {
+            newPage.drawImage(entry.embeddedImg, {
               x: 0,
               y: 0,
-              width: item.origViewport.width,
-              height: item.origViewport.height,
+              width: entry.origViewport.width,
+              height: entry.origViewport.height,
             });
 
-            // Clean up DB entry for this page immediately only when spilled to IndexedDB
-            if (item.storedInDb && storage) {
-              await storage.deleteRenderedPageFromDB(nextPageToEmbed);
-            } else {
-              pendingBlobBytes = Math.max(0, pendingBlobBytes - item.byteSize);
-            }
-
-            // Immediately dereference buffer so browser GC can reclaim memory
-            trackedBytesThisRun = Math.max(
-              0,
-              trackedBytesThisRun - item.byteSize,
-            );
-            canvasPool.removeTrackedBytes(item.byteSize);
-            pageRecord = null;
-            item.fallbackBlob = null;
-
             pagesProcessedCount++;
-            pagesSinceCleanup++;
             nextPageToEmbed++;
             if (governor) {
               currentConcurrency = governor.onPageComplete(metrics);
@@ -360,11 +421,6 @@
             }
           }
 
-          // 4. Clean periodic drain + PDF.js cache flush (keeps fonts warm & memory flat on 1,000+ page PDFs)
-          if (needsPeriodicCleanup && inFlightRenders.size === 0) {
-            await drainAndCleanup(true);
-          }
-
 
           // 5. Cooperative event-loop yielding to guarantee UI responsiveness
           const now = performance.now();
@@ -373,11 +429,8 @@
             lastYieldTime = performance.now();
           }
 
-          // 6. Wait for the next page render to complete without artificial delays
-          if (
-            inFlightRenders.size > 0 &&
-            !completedPageMap.has(nextPageToEmbed)
-          ) {
+          // 6. Wait for ANY in-flight render to finish when no ready page is waiting to embed
+          if (inFlightRenders.size > 0 && completedPageMap.size === 0) {
             await Promise.race(inFlightRenders.values());
           } else if (!didEmbedAny && nextPageToEmbed <= total) {
             await new Promise((r) => setTimeout(r, 0));
@@ -452,9 +505,13 @@
     } finally {
       if (governor) {
         governor.stop();
-        state.lastAdaptiveStats = governor.getStats();
+        state.lastAdaptiveStats = Object.assign(governor.getStats(), {
+          cleanups: cleanupCount,
+          cleanupMs: Math.round(totalCleanupMs),
+        });
       }
       completedPageMap.clear();
+      embeddedPageMap.clear();
       if (trackedBytesThisRun > 0) {
         canvasPool.removeTrackedBytes(trackedBytesThisRun);
         trackedBytesThisRun = 0;

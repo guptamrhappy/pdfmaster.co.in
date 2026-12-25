@@ -87,6 +87,12 @@
       pagesSinceChange = 0;
     }
 
+    function markPause() {
+      // Discard elapsed wall time across cleanup drains so pipeline pauses
+      // never distort throughput measurements or trigger false saturation rollbacks.
+      resetWindow();
+    }
+
     function onFrame(ts) {
       if (!running) return;
       if (!document.hidden && lastRafTs > 0) {
@@ -209,7 +215,7 @@
       };
     }
 
-    return { start, stop, onTick, onPageComplete, getStats };
+    return { start, stop, onTick, onPageComplete, markPause, getStats };
   }
 
   window.PDFCompressHealth = {
