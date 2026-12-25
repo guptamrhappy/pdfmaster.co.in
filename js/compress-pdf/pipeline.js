@@ -52,8 +52,35 @@
     let cleanupCount = 0;
     let totalCleanupMs = 0;
     let governor = null;
+    let peakWorkerCount = 1;
+    const extraWorkers = []; // [{ worker, loadingTask, doc, range }]
+    const workerDocs = [state.pdfJsDoc];
     const completedPageMap = new Map(); // pageNum -> { origViewport, storedInDb, fallbackBlob, byteSize }
     const embeddedPageMap = new Map(); // pageNum -> { embeddedImg, origViewport }
+
+    const teardownExtraWorkers = async () => {
+      if (extraWorkers.length === 0) return;
+      const toClose = extraWorkers.splice(0, extraWorkers.length);
+      workerDocs.length = 1;
+      await Promise.allSettled(
+        toClose.map(async ({ worker, loadingTask, doc, range }) => {
+          try {
+            if (range && typeof range.abort === "function") range.abort();
+          } catch (_) {}
+          try {
+            if (loadingTask && typeof loadingTask.destroy === "function") {
+              await loadingTask.destroy();
+            } else if (doc && typeof doc.destroy === "function") {
+              await doc.destroy();
+            }
+          } catch (_) {}
+          try {
+            if (worker && typeof worker.destroy === "function")
+              worker.destroy();
+          } catch (_) {}
+        }),
+      );
+    };
 
     try {
       let outBlob;
@@ -119,7 +146,120 @@
 
         const inFlightRenders = new Map(); // pageNum -> Promise
 
-        // Safe drain helper so PDF.js cleanup() frees memory without throwing mid-render
+        // Safe multi-worker PDF.js pool (zero 368MB RAM duplication via Blob range transport)
+        const initExtraWorkers = async () => {
+          const initialMetrics = health.sampleHealthMetrics();
+          if (initialMetrics.isWarning || initialMetrics.isCritical) return;
+          if (total < 24 || state.currentBlob.size < 1024 * 1024) return;
+
+          const pdfjsLib =
+            window.PDFCompressUtils && window.PDFCompressUtils.getPdfJsLib
+              ? await window.PDFCompressUtils.getPdfJsLib()
+              : window.pdfjsLib;
+          if (
+            !pdfjsLib ||
+            typeof pdfjsLib.PDFWorker !== "function" ||
+            !window.PDFCompressUtils.createPdfDocumentParams
+          ) {
+            return;
+          }
+
+          const rawCores =
+            typeof navigator.hardwareConcurrency === "number" &&
+            navigator.hardwareConcurrency > 0
+              ? navigator.hardwareConcurrency
+              : 0;
+          const rawDevMem =
+            typeof navigator.deviceMemory === "number" &&
+            navigator.deviceMemory > 0
+              ? navigator.deviceMemory
+              : 0;
+          // Conservative RAM safety guard: never spawn extra isolates on <= 2GB RAM or <= 2 cores.
+          // Spoofed/unknown cores get 2 workers total on large files; mid-range (3-5 cores / <=4GB)
+          // gets 2 workers; higher-core/RAM machines scale up to 3-4 workers.
+          let targetWorkers = 1;
+          if (
+            (rawCores > 0 && rawCores <= 2) ||
+            (rawDevMem > 0 && rawDevMem <= 2)
+          ) {
+            targetWorkers = 1;
+          } else if (rawCores === 0) {
+            if (total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024) {
+              targetWorkers = 2;
+            }
+          } else if (rawCores <= 5 || (rawDevMem > 0 && rawDevMem <= 4)) {
+            if (total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024) {
+              targetWorkers = 2;
+            }
+          } else {
+            targetWorkers =
+              total >= 150 && state.currentBlob.size >= 10 * 1024 * 1024
+                ? 4
+                : total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024
+                  ? 3
+                  : 2;
+          }
+
+          const overrideMax = hwConfig && hwConfig.maxWorkers;
+          if (typeof overrideMax === "number" && overrideMax >= 1) {
+            targetWorkers = Math.min(targetWorkers, overrideMax);
+          }
+
+          const extraCount = Math.max(0, Math.min(3, targetWorkers - 1));
+          if (extraCount === 0) return;
+
+          const spawns = [];
+          for (let i = 0; i < extraCount; i++) {
+            spawns.push(
+              (async () => {
+                let worker = null;
+                let loadingTask = null;
+                let range = null;
+                try {
+                  worker = new pdfjsLib.PDFWorker();
+                  const params =
+                    await window.PDFCompressUtils.createPdfDocumentParams(
+                      state.currentBlob,
+                      pdfjsLib,
+                      { worker },
+                    );
+                  range = params.range || null;
+                  loadingTask = pdfjsLib.getDocument(params);
+                  const doc = await loadingTask.promise;
+                  return { worker, loadingTask, doc, range };
+                } catch (err) {
+                  console.warn("Extra PDF.js worker init skipped:", err);
+                  try {
+                    if (range && typeof range.abort === "function")
+                      range.abort();
+                  } catch (_) {}
+                  try {
+                    if (loadingTask && typeof loadingTask.destroy === "function")
+                      await loadingTask.destroy();
+                  } catch (_) {}
+                  try {
+                    if (worker && typeof worker.destroy === "function")
+                      worker.destroy();
+                  } catch (_) {}
+                  return null;
+                }
+              })(),
+            );
+          }
+
+          const created = await Promise.all(spawns);
+          for (const entry of created) {
+            if (entry && entry.doc) {
+              extraWorkers.push(entry);
+              workerDocs.push(entry.doc);
+            }
+          }
+          peakWorkerCount = workerDocs.length;
+        };
+
+        await initExtraWorkers();
+
+        // Safe drain helper so PDF.js cleanup() frees memory across all workers without throwing mid-render
         const flushInterval = hwConfig.workerCleanupInterval || 200;
         const warningCleanupCooldownPages = 12;
         let lastCleanupRenderPage = nextPageToRender;
@@ -132,11 +272,15 @@
             const failed = settled.find((r) => r.status === "rejected");
             if (failed) throw failed.reason;
           }
-          if (state.pdfJsDoc && typeof state.pdfJsDoc.cleanup === "function") {
-            try {
-              await state.pdfJsDoc.cleanup(keepLoadedFonts);
-            } catch (_) {}
-          }
+          await Promise.allSettled(
+            workerDocs.map(async (doc) => {
+              if (doc && typeof doc.cleanup === "function") {
+                try {
+                  await doc.cleanup(keepLoadedFonts);
+                } catch (_) {}
+              }
+            }),
+          );
           cleanupCount++;
           totalCleanupMs += performance.now() - drainStart;
           // Anchor cooldown to nextPageToRender so already-rendered pages embedded
@@ -157,7 +301,8 @@
           let slot = null;
           let page = null;
           try {
-            page = await state.pdfJsDoc.getPage(pageNum);
+            const doc = workerDocs[(pageNum - 1) % workerDocs.length] || state.pdfJsDoc;
+            page = await doc.getPage(pageNum);
             const origViewport = page.getViewport({ scale: 1.0 });
 
             const isUnselected = allowedPages && !allowedPages.has(pageNum);
@@ -261,6 +406,7 @@
             currentConcurrency = govState.concurrency;
             if (govState.action === "critical") {
               await drainAndCleanup(false);
+              await teardownExtraWorkers();
               didDrainThisTick = true;
               canvasPool.purgeCanvasSlotPool();
               await new Promise((r) => setTimeout(r, 40));
@@ -278,6 +424,7 @@
           } else if (metrics.isCritical) {
             currentConcurrency = 1;
             await drainAndCleanup(false);
+            await teardownExtraWorkers();
             didDrainThisTick = true;
             canvasPool.purgeCanvasSlotPool();
             await new Promise((r) => setTimeout(r, 40));
@@ -508,8 +655,11 @@
         state.lastAdaptiveStats = Object.assign(governor.getStats(), {
           cleanups: cleanupCount,
           cleanupMs: Math.round(totalCleanupMs),
+          workers: peakWorkerCount,
+          pdfjsVersion: window.PDFJS_VERSION || "unknown",
         });
       }
+      await teardownExtraWorkers();
       completedPageMap.clear();
       embeddedPageMap.clear();
       if (trackedBytesThisRun > 0) {

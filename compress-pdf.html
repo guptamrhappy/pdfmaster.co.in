@@ -2870,8 +2870,45 @@
     <!-- ════════════════════════ SCRIPTS ════════════════════════ -->
     <!-- pdf-lib for local PDF manipulation -->
     <script src="/assets/vendor/pdf-lib.min.js"></script>
-    <!-- PDF.js for local rendering & downsampling -->
-    <script src="/assets/vendor/pdf.min.js"></script>
+    <!-- PDF.js 6.x (ESM + WASM decoders) for local rendering & downsampling, with v3 fallback -->
+    <script type="module">
+      window.__pdfJsReady = import("/assets/vendor/pdfjs-6/pdf.min.mjs")
+        .then((pdfjsLib) => {
+          if (pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "/assets/vendor/pdfjs-6/pdf.worker.min.mjs";
+          }
+          window.pdfjsLib = pdfjsLib;
+          window.PDFJS_WASM_URL = "/assets/vendor/pdfjs-6/wasm/";
+          window.PDFJS_STANDARD_FONTS_URL =
+            "/assets/vendor/pdfjs-6/standard_fonts/";
+          window.PDFJS_VERSION = (pdfjsLib && pdfjsLib.version) || "6.5.438";
+          return pdfjsLib;
+        })
+        .catch((err) => {
+          console.warn(
+            "PDF.js 6.x module failed to load; falling back to v3.11.174:",
+            err,
+          );
+          return new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "/assets/vendor/pdf.min.js";
+            s.onload = () => {
+              const lib = window["pdfjs-dist/build/pdf"] || window.pdfjsLib;
+              if (lib && lib.GlobalWorkerOptions) {
+                lib.GlobalWorkerOptions.workerSrc =
+                  "/assets/vendor/pdf.worker.min.js";
+              }
+              window.pdfjsLib = lib;
+              window.PDFJS_WASM_URL = null;
+              window.PDFJS_VERSION = (lib && lib.version) || "3.11.174";
+              resolve(lib);
+            };
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        });
+    </script>
     <!-- Universal Popup -->
     <script src="/js/universal-popup.js"></script>
     <!-- Conversion Analytics Tracker -->

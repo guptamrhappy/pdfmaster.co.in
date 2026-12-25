@@ -113,11 +113,12 @@
     const seconds = ms / 1000;
     if (seconds < 0.1) {
       return "< 0.1s";
-    } else if (seconds < 60) {
+    } else if (seconds < 59.95) {
       return `${seconds.toFixed(1)}s`;
     } else {
-      const mins = Math.floor(seconds / 60);
-      const remSecs = Math.round(seconds % 60);
+      const totalSecs = Math.round(seconds);
+      const mins = Math.floor(totalSecs / 60);
+      const remSecs = totalSecs % 60;
       return remSecs > 0 ? `${mins}m ${remSecs}s` : `${mins}m`;
     }
   }

@@ -77,17 +77,32 @@
       }
       state.currentBlobUrl = URL.createObjectURL(fileOrBlob);
 
-      const pdfjsLib = window["pdfjs-dist/build/pdf"] || window.pdfjsLib;
-      const arrayBuffer = await fileOrBlob.arrayBuffer();
-      const loadingTask = pdfjsLib.getDocument({
-        data: new Uint8Array(arrayBuffer),
-        cMapUrl: "/assets/vendor/cmaps/",
-        cMapPacked: true,
-        enableXfa: false,
-        disableAutoFetch: true,
-        disableStream: false,
-      });
+      // Clean up any previous PDF.js task/worker before loading a new document
+      if (state.pdfJsRange && typeof state.pdfJsRange.abort === "function") {
+        try {
+          state.pdfJsRange.abort();
+        } catch (_) {}
+      }
+      if (
+        state.pdfJsLoadingTask &&
+        typeof state.pdfJsLoadingTask.destroy === "function"
+      ) {
+        try {
+          await state.pdfJsLoadingTask.destroy();
+        } catch (_) {}
+      }
+      state.pdfJsRange = null;
+      state.pdfJsLoadingTask = null;
 
+      const pdfjsLib = await window.PDFCompressUtils.getPdfJsLib();
+      const docParams = await window.PDFCompressUtils.createPdfDocumentParams(
+        fileOrBlob,
+        pdfjsLib,
+      );
+      const loadingTask = pdfjsLib.getDocument(docParams);
+
+      state.pdfJsRange = docParams.range || null;
+      state.pdfJsLoadingTask = loadingTask;
       state.pdfJsDoc = await loadingTask.promise;
       state.totalPages = state.pdfJsDoc.numPages;
 
@@ -151,6 +166,21 @@
       URL.revokeObjectURL(state.currentBlobUrl);
       state.currentBlobUrl = null;
     }
+    if (state.pdfJsRange && typeof state.pdfJsRange.abort === "function") {
+      try {
+        state.pdfJsRange.abort();
+      } catch (_) {}
+    }
+    if (
+      state.pdfJsLoadingTask &&
+      typeof state.pdfJsLoadingTask.destroy === "function"
+    ) {
+      try {
+        state.pdfJsLoadingTask.destroy().catch(() => {});
+      } catch (_) {}
+    }
+    state.pdfJsRange = null;
+    state.pdfJsLoadingTask = null;
     state.currentBlob = null;
     state.pdfJsDoc = null;
     state.totalPages = 0;
