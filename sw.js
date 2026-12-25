@@ -24,10 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v154";
-=======
 const CACHE_VERSION = "v156";
->>>>>>> Stashed changes
 
 const CACHE_PREFIX = "pdfmaster-";
 
