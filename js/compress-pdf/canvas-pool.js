@@ -7,16 +7,21 @@
 
   const state = window.PDFCompressState;
   let trackedBytesInFlight = 0;
-  const canvasSlotPool = [];
+  const gpuCanvasPool = [];
+  const cpuCanvasPool = [];
 
-  function acquireCanvasSlot(width, height) {
+  function acquireCanvasSlot(width, height, willReadFrequently = false) {
+    const needsCpuReadback = Boolean(willReadFrequently);
+    const pool = needsCpuReadback ? cpuCanvasPool : gpuCanvasPool;
     let slot;
-    if (canvasSlotPool.length > 0) {
-      slot = canvasSlotPool.pop();
+    if (pool.length > 0) {
+      slot = pool.pop();
     } else {
       const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      slot = { canvas, ctx };
+      const ctx = needsCpuReadback
+        ? canvas.getContext("2d", { willReadFrequently: true })
+        : canvas.getContext("2d");
+      slot = { canvas, ctx, willReadFrequently: needsCpuReadback };
     }
 
     if (width && height) {
@@ -46,8 +51,18 @@
     try {
       const maxCapacity =
         (state.hardwareConfig && state.hardwareConfig.maxPoolCapacity) || 8;
-      if (canvasSlotPool.length < maxCapacity) {
-        canvasSlotPool.push(slot);
+      const targetPool = slot.willReadFrequently ? cpuCanvasPool : gpuCanvasPool;
+      const otherPool = slot.willReadFrequently ? gpuCanvasPool : cpuCanvasPool;
+      const totalPooled = gpuCanvasPool.length + cpuCanvasPool.length;
+      if (totalPooled < maxCapacity) {
+        targetPool.push(slot);
+      } else if (otherPool.length > 0 && targetPool.length === 0) {
+        const evicted = otherPool.pop();
+        if (evicted && evicted.canvas) {
+          evicted.canvas.width = 1;
+          evicted.canvas.height = 1;
+        }
+        targetPool.push(slot);
       } else {
         // Free GPU texture memory
         slot.canvas.width = 1;
@@ -56,14 +71,19 @@
     } catch (_) {}
   }
 
-  function purgeCanvasSlotPool() {
-    while (canvasSlotPool.length > 0) {
-      const slot = canvasSlotPool.pop();
+  function purgePool(pool) {
+    while (pool.length > 0) {
+      const slot = pool.pop();
       if (slot && slot.canvas) {
         slot.canvas.width = 1;
         slot.canvas.height = 1;
       }
     }
+  }
+
+  function purgeCanvasSlotPool() {
+    purgePool(gpuCanvasPool);
+    purgePool(cpuCanvasPool);
   }
 
   function addTrackedBytes(bytes) {

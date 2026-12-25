@@ -20,6 +20,7 @@
     }
 
     utils.showLoading(true, "Exporting Audit Report", "Compiling comparison summary report...");
+    const exportStartTime = performance.now();
 
     try {
       const { jsPDF } = window.jspdf;
@@ -120,6 +121,9 @@
       if (window.PDFMasterPopup && typeof window.PDFMasterPopup.show === "function") {
         window.PDFMasterPopup.show({
           title: "Comparison Audit Report Ready!",
+          toolName: "Compare PDF",
+          durationMs: Math.max(1, Math.round(performance.now() - exportStartTime)),
+          pageCount: state.totalPages || null,
           fileName: fileName,
           fileSize: blob.size,
           blob: blob,

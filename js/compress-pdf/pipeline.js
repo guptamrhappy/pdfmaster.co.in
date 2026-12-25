@@ -109,7 +109,12 @@
 
             const targetWidth = Math.round(renderViewport.width);
             const targetHeight = Math.round(renderViewport.height);
-            slot = canvasPool.acquireCanvasSlot(targetWidth, targetHeight);
+            const needsGrayscale = Boolean(settings.grayscale && !isUnselected);
+            slot = canvasPool.acquireCanvasSlot(
+              targetWidth,
+              targetHeight,
+              needsGrayscale,
+            );
 
             await page.render({
               canvasContext: slot.ctx,
@@ -117,7 +122,7 @@
             }).promise;
 
             // Fast 32-bit Grayscale conversion if requested
-            if (settings.grayscale && !isUnselected) {
+            if (needsGrayscale) {
               const imgData = slot.ctx.getImageData(
                 0,
                 0,

@@ -180,7 +180,7 @@
       const origCanvas = document.createElement("canvas");
       origCanvas.width = Math.round(baseViewport.width);
       origCanvas.height = Math.round(baseViewport.height);
-      const origCtx = origCanvas.getContext("2d", { willReadFrequently: true });
+      const origCtx = origCanvas.getContext("2d");
       await page.render({ canvasContext: origCtx, viewport: baseViewport })
         .promise;
 
@@ -288,7 +288,11 @@
           };
 
       const compCanvas = document.createElement("canvas");
-      const compCtx = compCanvas.getContext("2d", { willReadFrequently: true });
+      const needsGrayscaleReadback =
+        !settings.isLossless && Boolean(settings.grayscale);
+      const compCtx = needsGrayscaleReadback
+        ? compCanvas.getContext("2d", { willReadFrequently: true })
+        : compCanvas.getContext("2d");
       let compBlob;
 
       if (settings.isLossless) {
