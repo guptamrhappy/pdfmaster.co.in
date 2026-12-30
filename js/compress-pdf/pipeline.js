@@ -57,6 +57,7 @@
     const workerDocs = [state.pdfJsDoc];
     const completedPageMap = new Map(); // pageNum -> { origViewport, storedInDb, fallbackBlob, byteSize }
     const embeddedPageMap = new Map(); // pageNum -> { embeddedImg, origViewport }
+    const copiedPagesMap = new Map(); // pageNum -> lossless PDFLib PDFPage (unselected range pages)
 
     const teardownExtraWorkers = async () => {
       if (extraWorkers.length === 0) return;
@@ -125,6 +126,68 @@
         const scale = targetDpi / 72;
         const quality = Math.max(0.15, Math.min(0.95, settings.quality));
 
+        // Copy unselected pages losslessly in a single batch when it fits safely in RAM.
+        // pdf-lib expands a PDF ~3-4x in JS heap during load/copy; for huge PDFs (e.g. 368 MB)
+        // fall back to the Blob.slice() streaming path to prevent browser OOM crashes.
+        const unselectedIndices = [];
+        if (allowedPages && allowedPages.size < total) {
+          for (let p = 1; p <= total; p++) {
+            if (!allowedPages.has(p)) unselectedIndices.push(p - 1);
+          }
+        }
+        if (unselectedIndices.length > 0) {
+          const preMetrics = health.sampleHealthMetrics();
+          const maxSafeLosslessCopyBytes = 60 * 1024 * 1024;
+          const estCopyPeakMb = Math.ceil(
+            (state.currentBlob.size * 4) / 1048576,
+          );
+          const freeHeapMb = Math.max(
+            0,
+            preMetrics.limitMb - preMetrics.usedMb,
+          );
+          const canSafeLosslessCopy =
+            state.currentBlob.size <= maxSafeLosslessCopyBytes &&
+            !preMetrics.isWarning &&
+            !preMetrics.isCritical &&
+            (!preMetrics.hasPerformanceMemory ||
+              estCopyPeakMb < freeHeapMb * 0.5);
+
+          if (canSafeLosslessCopy) {
+            ui.updateLoadingProgress(
+              8,
+              `Preserving ${unselectedIndices.length} unselected page(s) losslessly…`,
+            );
+            try {
+              let srcBuf = await state.currentBlob.arrayBuffer();
+              let srcDoc = await PDFLib.PDFDocument.load(srcBuf, {
+                ignoreEncryption: true,
+              });
+              srcBuf = null; // Free raw buffer reference before copying pages
+              const copiedPages = await newDoc.copyPages(
+                srcDoc,
+                unselectedIndices,
+              );
+              for (let i = 0; i < unselectedIndices.length; i++) {
+                copiedPagesMap.set(unselectedIndices[i] + 1, copiedPages[i]);
+              }
+              srcDoc = null;
+            } catch (copyErr) {
+              console.warn(
+                "Lossless copy of unselected pages failed; falling back to render:",
+                copyErr,
+              );
+              copiedPagesMap.clear();
+            }
+          } else {
+            showToast(
+              "Large PDF detected — using low-RAM mode for unselected pages to avoid OOM.",
+              "info",
+              4500,
+            );
+          }
+        }
+        const pagesToRenderTotal = total - copiedPagesMap.size;
+
         // Configure spoof-proof memory-headroom + throughput adaptive governor
         governor =
           health && health.createAdaptiveGovernor
@@ -142,6 +205,7 @@
         let nextPageToRender = 1;
         let nextPageToEmbed = 1;
         let pagesProcessedCount = 0;
+        let renderedPagesDispatched = 0;
         let lastYieldTime = performance.now();
 
         const inFlightRenders = new Map(); // pageNum -> Promise
@@ -150,7 +214,12 @@
         const initExtraWorkers = async () => {
           const initialMetrics = health.sampleHealthMetrics();
           if (initialMetrics.isWarning || initialMetrics.isCritical) return;
-          if (total < 24 || state.currentBlob.size < 1024 * 1024) return;
+          if (
+            pagesToRenderTotal < 24 ||
+            state.currentBlob.size < 1024 * 1024
+          ) {
+            return;
+          }
 
           const pdfjsLib =
             window.PDFCompressUtils && window.PDFCompressUtils.getPdfJsLib
@@ -184,18 +253,26 @@
           ) {
             targetWorkers = 1;
           } else if (rawCores === 0) {
-            if (total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024) {
+            if (
+              pagesToRenderTotal >= 40 &&
+              state.currentBlob.size >= 2 * 1024 * 1024
+            ) {
               targetWorkers = 2;
             }
           } else if (rawCores <= 5 || (rawDevMem > 0 && rawDevMem <= 4)) {
-            if (total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024) {
+            if (
+              pagesToRenderTotal >= 40 &&
+              state.currentBlob.size >= 2 * 1024 * 1024
+            ) {
               targetWorkers = 2;
             }
           } else {
             targetWorkers =
-              total >= 150 && state.currentBlob.size >= 10 * 1024 * 1024
+              pagesToRenderTotal >= 150 &&
+              state.currentBlob.size >= 10 * 1024 * 1024
                 ? 4
-                : total >= 40 && state.currentBlob.size >= 2 * 1024 * 1024
+                : pagesToRenderTotal >= 40 &&
+                    state.currentBlob.size >= 2 * 1024 * 1024
                   ? 3
                   : 2;
           }
@@ -262,7 +339,7 @@
         // Safe drain helper so PDF.js cleanup() frees memory across all workers without throwing mid-render
         const flushInterval = hwConfig.workerCleanupInterval || 200;
         const warningCleanupCooldownPages = 12;
-        let lastCleanupRenderPage = nextPageToRender;
+        let lastCleanupRenderCount = 0;
         const drainAndCleanup = async (keepLoadedFonts = true) => {
           const drainStart = performance.now();
           if (inFlightRenders.size > 0) {
@@ -283,9 +360,9 @@
           );
           cleanupCount++;
           totalCleanupMs += performance.now() - drainStart;
-          // Anchor cooldown to nextPageToRender so already-rendered pages embedded
-          // right after the drain cannot immediately trigger another drain.
-          lastCleanupRenderPage = nextPageToRender;
+          // Anchor cooldown to renderedPagesDispatched so already-rendered pages embedded
+          // right after the drain (or skipped copied pages) cannot immediately trigger another drain.
+          lastCleanupRenderCount = renderedPagesDispatched;
           if (governor && typeof governor.markPause === "function") {
             governor.markPause();
           }
@@ -399,7 +476,8 @@
           // 1. Health check & adaptive AIMD + frame-watchdog governor
           const metrics = health.sampleHealthMetrics();
 
-          const renderedSinceCleanup = nextPageToRender - lastCleanupRenderPage;
+          const renderedSinceCleanup =
+            renderedPagesDispatched - lastCleanupRenderCount;
           let didDrainThisTick = false;
           if (governor) {
             const govState = governor.onTick(metrics);
@@ -460,14 +538,19 @@
             Math.max(4, currentConcurrency + 2),
           );
 
-          // 2. Dispatch tasks up to currentConcurrency while buffers are not full
+          // 2. Dispatch tasks up to currentConcurrency while buffers are not full (skip lossless copied pages)
           while (
             inFlightRenders.size < currentConcurrency &&
             nextPageToRender <= total &&
             completedPageMap.size < maxPendingBuffer &&
             embeddedPageMap.size < 64
           ) {
+            if (copiedPagesMap.has(nextPageToRender)) {
+              nextPageToRender++;
+              continue;
+            }
             const p = nextPageToRender++;
+            renderedPagesDispatched++;
             const pPromise = executePageRender(p)
               .then((res) => {
                 inFlightRenders.delete(p);
@@ -531,7 +614,23 @@
           }
 
           // 3b. Add pages to the PDF document in strict ascending order (1, 2, 3...)
-          while (embeddedPageMap.has(nextPageToEmbed)) {
+          while (
+            copiedPagesMap.has(nextPageToEmbed) ||
+            embeddedPageMap.has(nextPageToEmbed)
+          ) {
+            if (copiedPagesMap.has(nextPageToEmbed)) {
+              const copiedPage = copiedPagesMap.get(nextPageToEmbed);
+              copiedPagesMap.delete(nextPageToEmbed);
+              newDoc.addPage(copiedPage);
+              pagesProcessedCount++;
+              nextPageToEmbed++;
+              const pct = Math.round(10 + (pagesProcessedCount / total) * 80);
+              ui.updateLoadingProgress(
+                pct,
+                `Keeping page ${pagesProcessedCount} of ${total} (original quality)…`,
+              );
+              continue;
+            }
             const entry = embeddedPageMap.get(nextPageToEmbed);
             embeddedPageMap.delete(nextPageToEmbed);
 
@@ -662,6 +761,7 @@
       await teardownExtraWorkers();
       completedPageMap.clear();
       embeddedPageMap.clear();
+      copiedPagesMap.clear();
       if (trackedBytesThisRun > 0) {
         canvasPool.removeTrackedBytes(trackedBytesThisRun);
         trackedBytesThisRun = 0;
