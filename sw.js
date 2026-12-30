@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v155";
+const CACHE_VERSION = "v157";
 
 const CACHE_PREFIX = "pdfmaster-";
 
@@ -91,6 +91,7 @@ const PRECACHE_URLS = [
   "/blog/css/how-to-convert-pdf-to-image-online-free.css",
   "/blog/css/on-device-pdf-tools-vs-cloud-pdf-sites.css",
   "/blog/css/pdf-metadata-guide.css",
+  "/blog/css/pdf-password-remover-online-guide.css",
   "/blog/css/pdf-to-image-quality-guide.css",
   "/blog/css/photo-to-pdf-mobile-guide.css",
   "/blog/js/convert-handwritten-notes.js",
@@ -100,6 +101,7 @@ const PRECACHE_URLS = [
   "/blog/js/how-to-convert-pdf-to-image-online-free.js",
   "/blog/js/on-device-pdf-tools-vs-cloud-pdf-sites.js",
   "/blog/js/pdf-metadata-guide.js",
+  "/blog/js/pdf-password-remover-online-guide.js",
   "/blog/js/pdf-to-image-quality-guide.js",
   "/blog/js/photo-to-pdf-mobile-guide.js",
   "/blog/script.js",
