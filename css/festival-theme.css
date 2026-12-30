@@ -2952,3 +2952,88 @@ header[data-festival="newyear"] .nav-right .hamburger-btn:hover span {
     height: 11.5px;
   }
 }
+
+/* ── Universal Selector Fallbacks (blog, founder, watermark, editor, subscribe, thank-you) ── */
+.nav-brand-wrap--auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+[data-theme="light"] nav.navbar[data-festival="newyear"] {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 242, 0.97) 0%,
+    rgba(244, 244, 255, 0.96) 50%,
+    rgba(255, 247, 251, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(217, 119, 6, 0.55) !important;
+  box-shadow: 0 4px 24px rgba(79, 70, 229, 0.12), 0 1px 12px rgba(245, 158, 11, 0.14) !important;
+}
+
+[data-theme="dark"] nav.navbar[data-festival="newyear"] {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 12, 34, 0.97) 0%,
+    rgba(22, 18, 48, 0.96) 50%,
+    rgba(28, 16, 40, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.65) !important;
+  box-shadow: 0 4px 28px rgba(79, 70, 229, 0.28), 0 0 20px rgba(251, 191, 36, 0.18) !important;
+}
+
+[data-festival="newyear"] .brand,
+[data-festival="newyear"] .logo,
+[data-festival="christmas"] .brand,
+[data-festival="christmas"] .logo,
+[data-festival="diwali"] .brand,
+[data-festival="diwali"] .logo {
+  position: relative;
+}
+
+/* Keep New Year party hat visible above pdf-editor's flex wrapper */
+header[data-festival] > .container > div:has(.nav-brand-wrap--auto) {
+  overflow: visible !important;
+}
+
+[data-festival="newyear"] .nav-actions,
+[data-festival="newyear"] .header-actions,
+[data-festival="christmas"] .nav-actions,
+[data-festival="christmas"] .header-actions,
+[data-festival="diwali"] .nav-actions,
+[data-festival="diwali"] .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+[data-festival="newyear"] .nav-actions .nav-ny-popper-slot,
+[data-festival="newyear"] .header-actions .nav-ny-popper-slot,
+nav.navbar[data-festival="newyear"] .nav-ny-popper-slot {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .nav-brand-wrap--auto {
+    gap: 5px;
+  }
+  [data-festival="newyear"] .nav-actions,
+  [data-festival="newyear"] .header-actions {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-brand-wrap--auto {
+    gap: 3px;
+  }
+  [data-festival="newyear"] .nav-actions,
+  [data-festival="newyear"] .header-actions {
+    gap: 4px;
+  }
+}
