@@ -460,18 +460,16 @@
 
 .pdfm-popup-trustpilot {
   width: 100%;
-  min-height: 44px;
-  max-height: 48px;
+  min-height: 52px;
   margin-top: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
 }
 
 .pdfm-popup-trustpilot .trustpilot-widget {
   width: 100%;
-  min-height: 44px;
+  min-height: 52px;
 }
 
 /* ══════════════════════════════════════════════════════════
