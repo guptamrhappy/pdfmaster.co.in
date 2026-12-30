@@ -1252,6 +1252,27 @@
     }
   }
 
+  function getFestivalHeader() {
+    return document.querySelector("header, nav.navbar");
+  }
+
+  function getFestivalBrandElements(header) {
+    let brandWrap = header.querySelector(".nav-brand-wrap");
+    const logo = header.querySelector(".nav-logo, .brand, .logo");
+    if (!brandWrap && logo && logo.parentNode) {
+      // Group [decoration] [logo+hat] [pill] tightly even on space-between headers
+      brandWrap = document.createElement("div");
+      brandWrap.className = "nav-brand-wrap nav-brand-wrap--auto";
+      logo.parentNode.insertBefore(brandWrap, logo);
+      brandWrap.appendChild(logo);
+    }
+    return { brandWrap, logo };
+  }
+
+  function getFestivalNavRight(header) {
+    return header.querySelector(".nav-right, .nav-actions, .header-actions");
+  }
+
   function applyForcedMode(data, htmlEl) {
     const userManuallyToggled = sessionStorage.getItem("pdfmaster_user_toggled_theme");
     if (!userManuallyToggled && data.initialThemeMode && (data.initialThemeMode === "dark" || data.initialThemeMode === "light")) {
@@ -1291,8 +1312,7 @@
     applyForcedMode(data, htmlEl);
 
     // Ensure brand-wrap helpers
-    const brandWrap = header.querySelector(".nav-brand-wrap");
-    const logo = header.querySelector(".nav-logo");
+    const { brandWrap, logo } = getFestivalBrandElements(header);
 
     // 1. Left glowing Christmas Tree
     const showTree = data.xmasTree !== false;
@@ -1385,7 +1405,7 @@
 
     // 4. Right Interactive Gift Box
     const showGift = data.xmasGift !== false;
-    const navRight = header.querySelector(".nav-right");
+    const navRight = getFestivalNavRight(header);
     let xmasGift = document.getElementById("navXmasGiftSlot");
     if (showGift && navRight) {
       if (!xmasGift) {
@@ -1478,8 +1498,7 @@
     header.setAttribute("data-festival", "newyear");
     applyForcedMode(data, htmlEl);
 
-    const brandWrap = header.querySelector(".nav-brand-wrap");
-    const logo = header.querySelector(".nav-logo");
+    const { brandWrap, logo } = getFestivalBrandElements(header);
     const nyYear = getNewYearLabelYear();
 
     // 1. Left Animated Firework Starburst
@@ -1567,7 +1586,7 @@
 
     // 4. Right Interactive Party Popper / Sparkler Fountain
     const showFountain = data.newyearFountain !== false;
-    const navRight = header.querySelector(".nav-right");
+    const navRight = getFestivalNavRight(header);
     let nyPopper = document.getElementById("navNewYearPopperSlot");
     if (showFountain && navRight) {
       if (!nyPopper) {
@@ -1643,7 +1662,7 @@
     }
 
     const htmlEl = document.documentElement;
-    const header = document.querySelector("header");
+    const header = getFestivalHeader();
 
     if (!header) return;
 
@@ -1692,8 +1711,7 @@
     // Auto-ensure left diya and brand pill exist
     let diyaLeft = document.getElementById("navDiyaLeft");
     let pill = document.getElementById("navDiwaliPill");
-    const brandWrap = header.querySelector(".nav-brand-wrap");
-    const logo = header.querySelector(".nav-logo");
+    const { brandWrap, logo } = getFestivalBrandElements(header);
 
     if (!diyaLeft && (brandWrap || logo)) {
       diyaLeft = document.createElement("div");
@@ -1727,7 +1745,7 @@
     // Auto-ensure right slots exist in nav-right
     let crackerSlot = document.getElementById("navCrackerSlot");
     let diyaRight = document.getElementById("navDiyaSlot");
-    const navRight = header.querySelector(".nav-right");
+    const navRight = getFestivalNavRight(header);
 
     if (navRight) {
       if (!crackerSlot) {
@@ -1833,7 +1851,7 @@
     lastAppliedConfig = null;
     document.documentElement.classList.remove("fest-particles-paused");
     document.documentElement.removeAttribute("data-festival");
-    const header = document.querySelector("header");
+    const header = getFestivalHeader();
     if (header) header.removeAttribute("data-festival");
     const canvas = document.getElementById("festivalCanvas");
     if (canvas) canvas.style.display = "none";
