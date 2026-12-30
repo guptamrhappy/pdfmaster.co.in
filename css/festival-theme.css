@@ -1208,12 +1208,17 @@ body[data-festival="christmas"] .festival-canvas {
   display: block;
 }
 
-/* Never leak hardcoded Diwali DOM elements during Christmas */
+/* Never leak hardcoded Diwali or New Year DOM elements during Christmas */
 [data-festival="christmas"] .diwali-toran-border,
 [data-festival="christmas"] .nav-diya-left,
 [data-festival="christmas"] .nav-diya-slot,
 [data-festival="christmas"] .nav-cracker-slot,
-[data-festival="christmas"] .nav-diwali-pill {
+[data-festival="christmas"] .nav-diwali-pill,
+[data-festival="christmas"] .ny-toran-border,
+[data-festival="christmas"] .nav-ny-left,
+[data-festival="christmas"] .nav-ny-popper-slot,
+[data-festival="christmas"] .nav-ny-pill,
+[data-festival="christmas"] .nav-ny-hat {
   display: none !important;
 }
 
@@ -2039,6 +2044,910 @@ header[data-festival="christmas"] .nav-right .hamburger-btn:hover span {
   header[data-festival="christmas"] .nav-right .theme-toggle svg,
   header[data-festival="christmas"] .nav-right .recovery-btn svg,
   header[data-festival="christmas"] .nav-right .hamburger-btn svg {
+    width: 11.5px;
+    height: 11.5px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NEW YEAR CELEBRATION THEME (STRICTLY SCOPED TO data-festival="newyear")
+   Midnight Indigo, Champagne Gold, Silver, Rose-Gold & Sapphire Starlight
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-festival="newyear"] .festival-canvas,
+html[data-festival="newyear"] .festival-canvas,
+body[data-festival="newyear"] .festival-canvas {
+  display: block;
+}
+
+/* Never leak hardcoded Diwali or Christmas DOM elements during New Year */
+[data-festival="newyear"] .diwali-toran-border,
+[data-festival="newyear"] .nav-diya-left,
+[data-festival="newyear"] .nav-diya-slot,
+[data-festival="newyear"] .nav-cracker-slot,
+[data-festival="newyear"] .nav-diwali-pill,
+[data-festival="newyear"] .xmas-toran-border,
+[data-festival="newyear"] .nav-xmas-left,
+[data-festival="newyear"] .nav-xmas-gift-slot,
+[data-festival="newyear"] .nav-xmas-pill,
+[data-festival="newyear"] .nav-santa-hat {
+  display: none !important;
+}
+
+/* Safe Clearance Variables (matching Diwali & Christmas) */
+[data-festival="newyear"] {
+  --fest-banner-h: 22px;
+}
+
+@media (max-width: 768px) {
+  [data-festival="newyear"] {
+    --fest-banner-h: 16px;
+  }
+}
+
+[data-festival="newyear"] header + .breadcrumb,
+[data-festival="newyear"] header + .breadcrumb-bar,
+[data-festival="newyear"] body > .breadcrumb {
+  margin-top: calc(var(--nav-h) + 24px) !important;
+}
+
+[data-festival="newyear"] .hero .breadcrumb,
+[data-festival="newyear"] .tool-hero .breadcrumb,
+[data-festival="newyear"] .page-hero .breadcrumb,
+[data-festival="newyear"] .hero-section .breadcrumb,
+[data-festival="newyear"] .article-header .breadcrumb {
+  margin-top: 0 !important;
+}
+
+[data-festival="newyear"] .tool-hero {
+  padding-top: calc(var(--nav-h) + 44px);
+}
+
+@media (max-width: 768px) {
+  [data-festival="newyear"] .tool-hero {
+    padding-top: calc(var(--nav-h) + 32px);
+  }
+}
+
+[data-festival="newyear"] section.tool-hero#top,
+[data-festival="newyear"] .tool-hero#top {
+  padding-top: 56px !important;
+}
+
+@media (max-width: 768px) {
+  [data-festival="newyear"] section.tool-hero#top,
+  [data-festival="newyear"] .tool-hero#top {
+    padding-top: 42px !important;
+  }
+}
+
+/* Un-stick homepage navbar on scroll (matching Diwali & Christmas) */
+header#mainHeader[data-festival="newyear"],
+[data-festival="newyear"] header#mainHeader {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Light Mode New Year Navbar */
+[data-theme="light"] header[data-festival="newyear"],
+[data-theme="light"][data-festival="newyear"] body > header:not(.hero) {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 242, 0.97) 0%,
+    rgba(244, 244, 255, 0.96) 50%,
+    rgba(255, 247, 251, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(217, 119, 6, 0.55) !important;
+  box-shadow: 0 4px 24px rgba(79, 70, 229, 0.12), 0 1px 12px rgba(245, 158, 11, 0.14) !important;
+}
+
+/* Dark Mode New Year Navbar */
+[data-theme="dark"] header[data-festival="newyear"],
+[data-theme="dark"][data-festival="newyear"] body > header:not(.hero) {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 12, 34, 0.97) 0%,
+    rgba(22, 18, 48, 0.96) 50%,
+    rgba(28, 16, 40, 0.97) 100%
+  ) !important;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.65) !important;
+  box-shadow: 0 4px 28px rgba(79, 70, 229, 0.28), 0 0 20px rgba(251, 191, 36, 0.18) !important;
+}
+
+/* Logo Accent Glow in New Year */
+header[data-festival="newyear"] .logo-text span,
+[data-festival="newyear"] .logo-text span {
+  color: #d97706 !important;
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+[data-theme="dark"] header[data-festival="newyear"] .logo-text span,
+[data-theme="dark"][data-festival="newyear"] .logo-text span {
+  color: #fbbf24 !important;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+}
+
+/* ── Party Hat on PDFMaster Logo ── */
+header[data-festival="newyear"] .nav-logo,
+[data-festival="newyear"] .nav-logo {
+  position: relative;
+}
+
+.nav-ny-hat {
+  position: absolute;
+  top: -15px;
+  left: -7px;
+  width: 36px;
+  height: 31px;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.3));
+}
+
+.ny-party-hat-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ny-hat-star-anim {
+  transform-origin: 20.5px 5.5px;
+  animation: nyHatStarPulse 2.2s infinite ease-in-out;
+}
+
+@keyframes nyHatStarPulse {
+  0%, 100% {
+    transform: scale(0.92) rotate(-6deg);
+    filter: drop-shadow(0 0 2px #fde047);
+  }
+  50% {
+    transform: scale(1.16) rotate(8deg);
+    filter: drop-shadow(0 0 7px #fbbf24);
+  }
+}
+
+/* ── Left Animated Firework Emblem ── */
+.nav-ny-left {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: -14px;
+  margin-right: 4px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+[data-festival="newyear"] .nav-ny-left,
+header[data-festival="newyear"] .nav-ny-left {
+  display: flex;
+}
+
+.nav-ny-left:hover {
+  transform: scale(1.18) rotate(8deg);
+}
+
+.nav-ny-left:active {
+  transform: scale(0.92);
+}
+
+.ny-fw-outer {
+  transform-origin: 19px 19px;
+  animation: nyFireworkBurst 2.4s infinite ease-in-out;
+}
+
+.ny-fw-dots {
+  transform-origin: 19px 19px;
+  animation: nyFireworkDots 1.8s infinite ease-in-out alternate;
+}
+
+.ny-fw-core {
+  transform-origin: 19px 19px;
+  animation: nyFireworkCore 1.5s infinite ease-in-out alternate;
+}
+
+@keyframes nyFireworkBurst {
+  0%, 100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08) rotate(12deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 5px #fbbf24);
+  }
+}
+
+@keyframes nyFireworkDots {
+  0% { opacity: 0.5; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes nyFireworkCore {
+  0% { transform: scale(0.9); filter: drop-shadow(0 0 2px #fde047); }
+  100% { transform: scale(1.12); filter: drop-shadow(0 0 7px #fbbf24); }
+}
+
+/* ── Right Interactive Party Popper ── */
+.nav-ny-popper-slot {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+[data-festival="newyear"] .nav-ny-popper-slot,
+header[data-festival="newyear"] .nav-ny-popper-slot {
+  display: flex;
+}
+
+.nav-ny-popper-slot:hover {
+  transform: scale(1.18) rotate(-5deg);
+}
+
+.nav-ny-popper-slot:active {
+  transform: scale(0.92);
+}
+
+.ny-popper-burst {
+  transform-origin: 20px 18px;
+  animation: nyPopperPulse 2.3s infinite ease-in-out;
+}
+
+@keyframes nyPopperPulse {
+  0%, 76%, 100% { transform: scale(1); opacity: 0.92; }
+  86% { transform: scale(1.14) translate(1px, -1px); opacity: 1; filter: drop-shadow(0 0 5px #fbbf24); }
+  94% { transform: scale(0.98); opacity: 0.95; }
+}
+
+/* ── In-Nav Happy New Year Greeting Pill (Midnight Champagne Ribbon) ── */
+.nav-ny-pill {
+  position: relative;
+  overflow: hidden;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 11px 3.5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  box-shadow:
+    0 2px 10px rgba(79, 70, 229, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  user-select: none;
+  cursor: default;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Soft sweeping champagne sheen */
+.nav-ny-pill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(253, 224, 71, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  animation: nyGoldSheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes nyGoldSheen {
+  0%, 70% { left: -60%; opacity: 0; }
+  76% { opacity: 1; }
+  100% { left: 135%; opacity: 0; }
+}
+
+[data-theme="dark"] .nav-ny-pill {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.88), rgba(49, 46, 129, 0.65));
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.34),
+    0 0 12px rgba(251, 191, 36, 0.12),
+    inset 0 1px 0 rgba(253, 224, 71, 0.2);
+}
+
+[data-theme="dark"] .nav-ny-pill::before {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(253, 224, 71, 0.28) 50%,
+    transparent 100%
+  );
+}
+
+[data-festival="newyear"] .nav-ny-pill,
+header[data-festival="newyear"] .nav-ny-pill {
+  display: inline-flex;
+}
+
+.nav-ny-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(217, 119, 6, 0.55);
+  box-shadow:
+    0 4px 16px rgba(245, 158, 11, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="dark"] .nav-ny-pill:hover {
+  border-color: rgba(253, 224, 71, 0.65);
+  box-shadow:
+    0 4px 20px rgba(79, 70, 229, 0.35),
+    0 0 14px rgba(251, 191, 36, 0.25),
+    inset 0 1px 0 rgba(253, 224, 71, 0.3);
+}
+
+.ny-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: nyBadgeStarSpin 3.8s ease-in-out infinite;
+}
+
+@keyframes nyBadgeStarSpin {
+  0%, 100% { transform: rotate(-6deg) scale(0.95); }
+  50% { transform: rotate(8deg) scale(1.08); }
+}
+
+.ny-badge-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.ny-badge-script {
+  font-family: "Dancing Script", Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #4f46e5;
+  letter-spacing: 0.01em;
+}
+
+.ny-badge-main {
+  font-family: "Sora", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #1e1b4b;
+}
+
+.ny-badge-year {
+  font-family: "Sora", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 1.5px 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  line-height: 1.1;
+  transform: translateY(-0.5px);
+}
+
+[data-theme="dark"] .ny-badge-script {
+  color: #a5b4fc;
+  text-shadow: 0 0 10px rgba(129, 140, 248, 0.45);
+}
+
+[data-theme="dark"] .ny-badge-main {
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .ny-badge-year {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1e1b4b;
+}
+
+.ny-badge-spark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d97706;
+  flex-shrink: 0;
+  margin-left: -1px;
+  animation: xmasStarTwinkle 2.2s ease-in-out infinite;
+}
+
+[data-theme="dark"] .ny-badge-spark {
+  color: #fde68a;
+  filter: drop-shadow(0 0 4px rgba(253, 230, 138, 0.7));
+}
+
+/* ── Golden Starlight Hanging Garland ── */
+.ny-toran-border {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 44px;
+  pointer-events: none !important;
+  z-index: 105;
+  overflow: hidden;
+  display: none;
+  justify-content: center;
+}
+
+[data-festival="newyear"] .ny-toran-border,
+header[data-festival="newyear"] .ny-toran-border {
+  display: flex;
+}
+
+.ny-toran-border:empty {
+  display: none !important;
+}
+
+.ny-toran-track {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 100vw;
+  pointer-events: none !important;
+}
+
+.ny-toran-unit {
+  flex: 0 0 110px;
+  width: 110px;
+  height: 44px;
+  overflow: visible;
+  pointer-events: none !important;
+}
+
+.ny-top-wire { stroke-width: 2; }
+[data-theme="dark"] .ny-top-wire { stroke: #fbbf24; opacity: 0.9; }
+[data-theme="light"] .ny-top-wire { stroke: #b45309; opacity: 0.85; }
+
+.ny-swag-arc {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+[data-theme="dark"] .ny-swag-arc { stroke: #fbbf24; }
+[data-theme="light"] .ny-swag-arc { stroke: #d97706; }
+
+.ny-tinsel-arc {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 4;
+}
+[data-theme="dark"] .ny-tinsel-arc { stroke: #e2e8f0; opacity: 0.78; }
+[data-theme="light"] .ny-tinsel-arc { stroke: #4f46e5; opacity: 0.65; }
+
+.ny-peak-gem { fill: #fbbf24; stroke: #b45309; stroke-width: 0.6; }
+.ny-drop-cord { stroke: #d97706; stroke-width: 1.1; }
+[data-theme="dark"] .ny-drop-cord { stroke: #fde68a; }
+
+.ny-charm-sway {
+  animation: xmasBellSwing 3.2s infinite ease-in-out alternate;
+}
+
+.ny-star-body { fill: #fbbf24; stroke: #b45309; stroke-width: 0.7; }
+[data-theme="dark"] .ny-star-body { fill: #fde047; filter: drop-shadow(0 0 5px #fbbf24); }
+.ny-star-halo { fill: #fbbf24; opacity: 0.22; }
+[data-theme="dark"] .ny-star-halo { opacity: 0.48; }
+
+.ny-diamond-body { fill: #4f46e5; stroke: #312e81; stroke-width: 0.8; }
+[data-theme="dark"] .ny-diamond-body { fill: #818cf8; stroke: #c7d2fe; filter: drop-shadow(0 0 5px #818cf8); }
+.ny-diamond-halo { fill: #6366f1; opacity: 0.2; }
+[data-theme="dark"] .ny-diamond-halo { opacity: 0.46; }
+
+/* Twinkling Starlight Bulbs */
+.ny-bulb { animation: toranBulbPulse 2.1s infinite ease-in-out; }
+.ny-bulb-core { fill: #ffffff; }
+.ny-bulb-halo { opacity: 0.26; }
+[data-theme="dark"] .ny-bulb-halo { opacity: 0.58; }
+
+.ny-bulb-gold .ny-bulb-body { fill: #fbbf24; stroke: #b45309; }
+.ny-bulb-gold .ny-bulb-halo { fill: #fbbf24; }
+.ny-bulb-ice .ny-bulb-body { fill: #38bdf8; stroke: #0284c7; }
+.ny-bulb-ice .ny-bulb-halo { fill: #38bdf8; }
+.ny-bulb-rose .ny-bulb-body { fill: #f472b6; stroke: #be185d; }
+.ny-bulb-rose .ny-bulb-halo { fill: #f472b6; }
+.ny-bulb-silver .ny-bulb-body { fill: #cbd5e1; stroke: #64748b; }
+.ny-bulb-silver .ny-bulb-halo { fill: #e2e8f0; }
+
+[data-theme="dark"] .ny-bulb-gold .ny-bulb-body { filter: drop-shadow(0 0 6px #fbbf24); }
+[data-theme="dark"] .ny-bulb-ice .ny-bulb-body { filter: drop-shadow(0 0 6px #38bdf8); }
+[data-theme="dark"] .ny-bulb-rose .ny-bulb-body { filter: drop-shadow(0 0 6px #f472b6); }
+[data-theme="dark"] .ny-bulb-silver .ny-bulb-body { fill: #f8fafc; filter: drop-shadow(0 0 6px #e2e8f0); }
+
+/* ── New Year Nav Links Centering & Hover ── */
+[data-festival="newyear"] .nav-links a,
+header[data-festival="newyear"] .nav-links a {
+  position: relative;
+  font-weight: 600;
+  padding: 6px 11px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+@media (min-width: 769px) {
+  header[data-festival="newyear"] nav,
+  [data-festival="newyear"] header nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header[data-festival="newyear"] .nav-links,
+  [data-festival="newyear"] header .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 auto;
+    position: static !important;
+    transform: none !important;
+  }
+}
+
+[data-theme="light"][data-festival="newyear"] .nav-links a,
+[data-theme="light"] header[data-festival="newyear"] .nav-links a {
+  color: #1e1b4b;
+}
+
+[data-theme="dark"][data-festival="newyear"] .nav-links a,
+[data-theme="dark"] header[data-festival="newyear"] .nav-links a {
+  color: #f8fafc;
+}
+
+[data-festival="newyear"] .nav-links a:hover,
+header[data-festival="newyear"] .nav-links a:hover {
+  color: #d97706 !important;
+  background: rgba(245, 158, 11, 0.12);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"][data-festival="newyear"] .nav-links a:hover,
+[data-theme="dark"] header[data-festival="newyear"] .nav-links a:hover {
+  color: #fde047 !important;
+  background: rgba(251, 191, 36, 0.14);
+}
+
+[data-festival="newyear"] .nav-links a::after,
+header[data-festival="newyear"] .nav-links a::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+[data-festival="newyear"] .nav-links a:hover::after,
+header[data-festival="newyear"] .nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+/* ── New Year Buttons in Nav-Right ── */
+header[data-festival="newyear"] .nav-right,
+[data-festival="newyear"] header .nav-right {
+  margin-left: auto;
+  margin-right: -8px;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+[data-festival="newyear"] .nav-right .theme-toggle,
+header[data-festival="newyear"] .nav-right .theme-toggle,
+[data-festival="newyear"] .nav-right .recovery-btn,
+header[data-festival="newyear"] .nav-right .recovery-btn,
+[data-festival="newyear"] .nav-right .hamburger-btn,
+header[data-festival="newyear"] .nav-right .hamburger-btn {
+  background: rgba(245, 158, 11, 0.1) !important;
+  border: 1.5px solid rgba(217, 119, 6, 0.45) !important;
+  color: #b45309 !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.14) !important;
+  transition: all 0.22s ease;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] [data-festival="newyear"] .nav-right .theme-toggle,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .theme-toggle,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .recovery-btn,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .recovery-btn,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn {
+  background: rgba(79, 70, 229, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.52) !important;
+  color: #fde047 !important;
+}
+
+[data-festival="newyear"] .nav-right .theme-toggle:hover,
+header[data-festival="newyear"] .nav-right .theme-toggle:hover,
+[data-festival="newyear"] .nav-right .recovery-btn:hover,
+header[data-festival="newyear"] .nav-right .recovery-btn:hover,
+[data-festival="newyear"] .nav-right .hamburger-btn:hover,
+header[data-festival="newyear"] .nav-right .hamburger-btn:hover {
+  background: rgba(79, 70, 229, 0.18) !important;
+  border-color: #4f46e5 !important;
+  color: #4f46e5 !important;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.35) !important;
+  transform: scale(1.08);
+}
+
+[data-theme="dark"] [data-festival="newyear"] .nav-right .theme-toggle:hover,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .theme-toggle:hover,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .recovery-btn:hover,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .recovery-btn:hover,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn:hover,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn:hover {
+  background: rgba(251, 191, 36, 0.2) !important;
+  border-color: #fde047 !important;
+  color: #fffbeb !important;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.4) !important;
+}
+
+[data-festival="newyear"] .nav-right .theme-toggle svg,
+header[data-festival="newyear"] .nav-right .theme-toggle svg,
+[data-festival="newyear"] .nav-right .recovery-btn svg,
+header[data-festival="newyear"] .nav-right .recovery-btn svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+[data-festival="newyear"] .nav-right .hamburger-btn .h-bar,
+[data-festival="newyear"] .nav-right .hamburger-btn span,
+header[data-festival="newyear"] .nav-right .hamburger-btn .h-bar,
+header[data-festival="newyear"] .nav-right .hamburger-btn span {
+  background: #b45309 !important;
+  transition: background 0.2s ease;
+}
+
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn .h-bar,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn span,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn .h-bar,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn span {
+  background: #fde047 !important;
+}
+
+[data-festival="newyear"] .nav-right .hamburger-btn:hover .h-bar,
+[data-festival="newyear"] .nav-right .hamburger-btn:hover span,
+header[data-festival="newyear"] .nav-right .hamburger-btn:hover .h-bar,
+header[data-festival="newyear"] .nav-right .hamburger-btn:hover span {
+  background: #4f46e5 !important;
+}
+
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn:hover .h-bar,
+[data-theme="dark"] [data-festival="newyear"] .nav-right .hamburger-btn:hover span,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn:hover .h-bar,
+[data-theme="dark"] header[data-festival="newyear"] .nav-right .hamburger-btn:hover span {
+  background: #fffbeb !important;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .ny-hat-star-anim,
+  .ny-fw-outer,
+  .ny-fw-dots,
+  .ny-fw-core,
+  .ny-popper-burst,
+  .ny-charm-sway,
+  .ny-bulb,
+  .ny-badge-icon,
+  .ny-badge-spark,
+  .nav-ny-pill::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── New Year Responsive Breakpoints (mirrors Diwali & Christmas) ── */
+@media (max-width: 1150px) and (min-width: 769px) {
+  header[data-festival="newyear"] .nav-links a,
+  [data-festival="newyear"] header .nav-links a {
+    padding: 5px 8px;
+    font-size: 0.82rem;
+  }
+  .nav-ny-pill { padding: 2.5px 8px; gap: 4px; }
+  .ny-badge-script { font-size: 0.88rem; }
+  .ny-badge-main { font-size: 0.68rem; }
+  .ny-badge-year { font-size: 0.62rem; }
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+  header[data-festival="newyear"] .nav-right {
+    gap: 9px;
+    margin-right: -4px;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .nav-ny-left svg { width: 28px; height: 28px; }
+  .nav-ny-popper-slot svg { width: 28px; height: 28px; }
+}
+
+@media (max-width: 920px) and (min-width: 769px) {
+  header[data-festival="newyear"] .nav-links li:last-child {
+    display: none;
+  }
+  header[data-festival="newyear"] .nav-links a {
+    padding: 5px 7px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ny-toran-border { height: 34px; }
+  .ny-toran-unit { flex: 0 0 85px; width: 85px; height: 34px; }
+
+  header[data-festival="newyear"] nav.container,
+  [data-festival="newyear"] header nav.container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .nav-ny-left { margin-left: -4px; margin-right: 2px; }
+  .nav-ny-left svg { width: 26px; height: 26px; }
+  .nav-ny-hat { width: 29px; height: 25px; top: -12px; left: -6px; }
+
+  .nav-ny-pill { padding: 2.5px 8px; gap: 4px; }
+  .nav-ny-pill .ny-badge-script { font-size: 0.88rem; }
+  .nav-ny-pill .ny-badge-main { font-size: 0.68rem; }
+  .nav-ny-pill .ny-badge-year { font-size: 0.6rem; padding: 1px 4px; }
+  .nav-ny-pill .ny-badge-icon svg { width: 14px; height: 14px; }
+  .nav-ny-pill .ny-badge-spark svg { width: 8.5px; height: 8.5px; }
+
+  header[data-festival="newyear"] .nav-right {
+    margin-right: 0;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .nav-ny-popper-slot { margin-right: 1px; }
+  .nav-ny-popper-slot svg { width: 26px; height: 26px; }
+
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    display: flex !important;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle svg,
+  header[data-festival="newyear"] .nav-right .recovery-btn svg,
+  header[data-festival="newyear"] .nav-right .hamburger-btn svg {
+    width: 15.5px;
+    height: 15.5px;
+  }
+}
+
+@media (max-width: 540px) {
+  header[data-festival="newyear"] nav.container,
+  [data-festival="newyear"] header nav.container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .nav-ny-left { margin-left: 0; margin-right: 1px; }
+  .nav-ny-left svg { width: 23px; height: 23px; }
+  .nav-ny-hat { width: 25px; height: 22px; top: -11px; left: -5px; }
+  .nav-ny-pill .badge-prefix { display: none; }
+  .nav-ny-pill .ny-badge-main { display: none; }
+  .nav-ny-pill { padding: 2px 6.5px; gap: 3px; }
+  .nav-ny-pill .ny-badge-year { font-size: 0.62rem; }
+  .nav-ny-pill .ny-badge-spark { display: none; }
+  .nav-ny-popper-slot svg { width: 24px; height: 24px; }
+
+  header[data-festival="newyear"] .nav-right { gap: 4.5px; margin-right: 0; }
+  header[data-festival="newyear"] .nav-right a.theme-toggle[href="/subscribe"] { display: flex !important; }
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    width: 32px;
+    height: 32px;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle svg,
+  header[data-festival="newyear"] .nav-right .recovery-btn svg,
+  header[data-festival="newyear"] .nav-right .hamburger-btn svg {
+    width: 14.5px;
+    height: 14.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ny-toran-border { height: 28px; }
+  .ny-toran-unit { flex: 0 0 70px; width: 70px; height: 28px; }
+
+  header[data-festival="newyear"] nav.container,
+  [data-festival="newyear"] header nav.container {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .nav-ny-pill .ny-badge-text { display: none; }
+  .nav-ny-pill { padding: 3.5px 6px; border-radius: 999px; gap: 2px; }
+  .nav-ny-pill .ny-badge-icon svg { width: 15px; height: 15px; }
+  .nav-ny-left svg { width: 21px; height: 21px; }
+  .nav-ny-hat { width: 22px; height: 19px; top: -10px; left: -5px; }
+  .nav-ny-popper-slot svg { width: 22px; height: 22px; }
+
+  header[data-festival="newyear"] .nav-right { gap: 3.5px; }
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    width: 30px;
+    height: 30px;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle svg,
+  header[data-festival="newyear"] .nav-right .recovery-btn svg,
+  header[data-festival="newyear"] .nav-right .hamburger-btn svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+}
+
+@media (max-width: 375px) {
+  header[data-festival="newyear"] nav.container,
+  [data-festival="newyear"] header nav.container {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .nav-ny-left svg { width: 19px; height: 19px; }
+  .nav-ny-popper-slot svg { width: 20px; height: 20px; }
+  header[data-festival="newyear"] .nav-right { gap: 2.5px; }
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    width: 28px;
+    height: 28px;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle svg,
+  header[data-festival="newyear"] .nav-right .recovery-btn svg,
+  header[data-festival="newyear"] .nav-right .hamburger-btn svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
+}
+
+@media (max-width: 340px) {
+  header[data-festival="newyear"] nav.container,
+  [data-festival="newyear"] header nav.container {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  .nav-ny-left svg { width: 17px; height: 17px; }
+  header[data-festival="newyear"] .nav-right { gap: 2px; }
+  header[data-festival="newyear"] .nav-right .theme-toggle,
+  header[data-festival="newyear"] .nav-right .recovery-btn,
+  header[data-festival="newyear"] .nav-right .hamburger-btn {
+    width: 26px;
+    height: 26px;
+  }
+  header[data-festival="newyear"] .nav-right .theme-toggle svg,
+  header[data-festival="newyear"] .nav-right .recovery-btn svg,
+  header[data-festival="newyear"] .nav-right .hamburger-btn svg {
     width: 11.5px;
     height: 11.5px;
   }

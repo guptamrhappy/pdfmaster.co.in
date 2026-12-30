@@ -1,9 +1,11 @@
 /**
- * PDFMaster Festival Theme Engine — Diwali & Christmas Navbar Runtime
+ * PDFMaster Festival Theme Engine — Diwali, Christmas & New Year Navbar Runtime
  * In-nav theme engine supporting:
  *  - Diwali: Left & Right dancing Diyas, interactive Anar cracker fountain, golden sparkles, scalloped diya toran.
  *  - Christmas: Knitted Santa hat on logo, glowing pine tree, interactive gift box snowburst,
  *    60fps falling snowflakes, evergreen fairy-lights garland, and Merry Christmas pill.
+ *  - New Year: Midnight-gold party hat on logo, animated firework burst emblem, interactive sparkler popper,
+ *    60fps tumbling metallic confetti & starlight, golden starlight garland, and dynamic-year greeting pill.
  */
 
 (function () {
@@ -312,8 +314,184 @@
             </g>
           </svg>`;
       }
+    },
+
+    // ── New Year: Midnight Navy & Gold Celebration Party Hat for Logo ──
+    nyPartyHat: `
+      <svg class="ny-party-hat-svg" viewBox="0 0 44 38" width="36" height="31" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Soft drop shadow under hat -->
+        <ellipse cx="20" cy="31" rx="13" ry="3.2" fill="rgba(0,0,0,0.22)"/>
+        <!-- Gold scalloped collar brim -->
+        <path d="M7 29.5 Q10.5 33 14 29.5 Q17.5 33 21 29.5 Q24.5 33 28 29.5 Q31 32 33 28.5 L31 26.5 L9 26.5 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+        <!-- Cone Hat Body (Deep Midnight Indigo) -->
+        <path d="M8.5 27.5 L20.5 6.5 L32 27.5 Z" fill="#1e1b4b" stroke="#312e81" stroke-width="1" stroke-linejoin="round"/>
+        <!-- Diagonal Champagne Gold Foil Stripes -->
+        <path d="M12.5 21 L25.8 16.2" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M15.8 15.2 L23.4 12.2" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+        <path d="M10.5 25.8 L28.4 20.4" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+        <!-- Tiny gold stars on cone -->
+        <circle cx="15" cy="24.5" r="1.2" fill="#fef08a"/>
+        <circle cx="24" cy="23.5" r="1.3" fill="#fef08a"/>
+        <circle cx="20" cy="18.2" r="1.1" fill="#ffffff"/>
+        <!-- Rim band -->
+        <path d="M8 27 Q20 30 32.5 27" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+        <!-- Glowing Star Pom-Pom Topper -->
+        <g class="ny-hat-star-anim">
+          <path d="M20.5 0.5 L22.1 4 L25.8 4.4 L23 6.9 L23.8 10.6 L20.5 8.7 L17.2 10.6 L18 6.9 L15.2 4.4 L18.9 4 Z" fill="#fde047" stroke="#d97706" stroke-width="0.65" stroke-linejoin="round"/>
+          <circle cx="20.5" cy="5.7" r="1.4" fill="#ffffff"/>
+        </g>
+      </svg>
+    `,
+
+    // ── New Year: Animated Golden Firework Starburst (Left of Navbar — Click to Burst!) ──
+    nyFirework: `
+      <svg class="ny-nav-firework" viewBox="0 0 38 38" width="33" height="33" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="New Year Fireworks">
+        <!-- Outer radiating bursts -->
+        <g class="ny-fw-outer">
+          <line x1="19" y1="3" x2="19" y2="9" stroke="#fbbf24" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="19" y1="29" x2="19" y2="35" stroke="#fbbf24" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="3" y1="19" x2="9" y2="19" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="29" y1="19" x2="35" y2="19" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="7.7" y1="7.7" x2="12" y2="12" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="26" y1="26" x2="30.3" y2="30.3" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="30.3" y1="7.7" x2="26" y2="12" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="12" y1="26" x2="7.7" y2="30.3" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <!-- Tip twinkle dots -->
+        <g class="ny-fw-dots">
+          <circle cx="19" cy="1.8" r="1.4" fill="#fef08a"/>
+          <circle cx="36.2" cy="19" r="1.3" fill="#bae6fd"/>
+          <circle cx="19" cy="36.2" r="1.3" fill="#fef08a"/>
+          <circle cx="1.8" cy="19" r="1.3" fill="#bae6fd"/>
+          <circle cx="6.2" cy="6.2" r="1.2" fill="#fbcfe8"/>
+          <circle cx="31.8" cy="6.2" r="1.2" fill="#ffffff"/>
+          <circle cx="31.8" cy="31.8" r="1.2" fill="#fbcfe8"/>
+          <circle cx="6.2" cy="31.8" r="1.2" fill="#ffffff"/>
+        </g>
+        <!-- Inner glowing 4-point star -->
+        <g class="ny-fw-core">
+          <path d="M19 10.5 C19.9 15.6 22.4 18.1 27.5 19 C22.4 19.9 19.9 22.4 19 27.5 C18.1 22.4 15.6 19.9 10.5 19 C15.6 18.1 18.1 15.6 19 10.5 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.6"/>
+          <circle cx="19" cy="19" r="2.6" fill="#fffbeb"/>
+        </g>
+      </svg>
+    `,
+
+    // ── New Year: Interactive Confetti Popper / Sparkler Fountain (Right of Navbar) ──
+    nyPopper: `
+      <svg class="ny-nav-popper" viewBox="0 0 38 38" width="33" height="33" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive New Year Party Popper">
+        <!-- Confetti Spray Arcs -->
+        <g class="ny-popper-burst">
+          <path d="M19 15 Q21 9 26 5" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/>
+          <path d="M21 17 Q27 14 33 13" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/>
+          <path d="M17 14 Q15 8 18 3" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 2"/>
+          <rect x="27" y="4" width="3" height="3" rx="0.6" transform="rotate(28 28.5 5.5)" fill="#fde047"/>
+          <circle cx="33" cy="11" r="1.8" fill="#38bdf8"/>
+          <circle cx="22" cy="4" r="1.5" fill="#f472b6"/>
+          <rect x="13" y="5" width="2.8" height="2.8" rx="0.5" transform="rotate(-18 14.4 6.4)" fill="#a5b4fc"/>
+          <path d="M31 18 L32 20 L34 20.3 L32.5 21.6 L32.9 23.6 L31 22.6 L29.1 23.6 L29.5 21.6 L28 20.3 L30 20 Z" fill="#fef08a"/>
+        </g>
+        <!-- Party Popper Cone -->
+        <path d="M6 31.5 L15.5 14 L24 22.5 Z" fill="#4f46e5" stroke="#312e81" stroke-width="1" stroke-linejoin="round"/>
+        <!-- Metallic Gold Stripes on Cone -->
+        <path d="M12.2 20.2 L18.5 26.5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+        <path d="M9.6 25.1 L13.4 28.9" stroke="#f472b6" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- Cone Mouth Opening -->
+        <ellipse cx="19.7" cy="18.2" rx="6.2" ry="2.7" transform="rotate(45 19.7 18.2)" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.2"/>
+        <ellipse cx="19.7" cy="18.2" rx="3.4" ry="1.3" transform="rotate(45 19.7 18.2)" fill="#fde047"/>
+      </svg>
+    `,
+
+    // ── New Year: Hanging Golden Starlight & Confetti Garland Units ──
+    nyToranUnit: function (index) {
+      const isB = index % 2 === 1;
+      const delay1 = ((index * 0.27) % 2.1).toFixed(2);
+      const delay2 = ((index * 0.33 + 0.6) % 2.3).toFixed(2);
+      const delay3 = ((index * 0.21 + 1.1) % 2.0).toFixed(2);
+
+      if (!isB) {
+        // Unit A: Golden swag + Sapphire & Silver bulbs + Hanging Faceted 4-Point Star
+        return `
+          <svg class="ny-toran-unit" viewBox="0 0 110 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="1.5" x2="110" y2="1.5" class="ny-top-wire" />
+            <path d="M 0,2 C 26,18 84,18 110,2" class="ny-swag-arc" />
+            <path d="M 3,4 C 28,20 82,20 107,4" class="ny-tinsel-arc" />
+
+            <!-- Peak Golden Star Joint -->
+            <g transform="translate(0, 2.5)">
+              <circle cx="0" cy="0" r="2.8" class="ny-peak-gem" />
+            </g>
+
+            <!-- Left Mini Bulb (Ice Sapphire) -->
+            <g transform="translate(27, 12)" class="ny-bulb ny-bulb-ice" style="transform-origin: 0px 4px; animation-delay: ${delay1}s;">
+              <circle cx="0" cy="4.5" r="6" class="ny-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.7" ry="3.7" class="ny-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="ny-bulb-core" />
+            </g>
+
+            <!-- Right Mini Bulb (Champagne Gold) -->
+            <g transform="translate(83, 12)" class="ny-bulb ny-bulb-gold" style="transform-origin: 0px 4px; animation-delay: ${delay3}s;">
+              <circle cx="0" cy="4.5" r="6" class="ny-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.7" ry="3.7" class="ny-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="ny-bulb-core" />
+            </g>
+
+            <!-- Trough Hanging Golden Star -->
+            <g transform="translate(55, 0)">
+              <line x1="0" y1="14" x2="0" y2="23" class="ny-drop-cord" />
+              <g class="ny-charm-sway" style="transform-origin: 0px 23px; animation-delay: ${delay2}s;">
+                <circle cx="0" cy="30" r="9.5" class="ny-star-halo" />
+                <path d="M 0,22.2 L 2.2,27.5 L 7.8,29.7 L 2.2,31.9 L 0,37.2 L -2.2,31.9 L -7.8,29.7 L -2.2,27.5 Z" class="ny-star-body" />
+                <circle cx="0" cy="29.7" r="1.6" class="ny-bulb-core" />
+              </g>
+            </g>
+          </svg>`;
+      } else {
+        // Unit B: Golden swag + Rose-Gold & Silver bulbs + Hanging Midnight-Gold Disco Diamond
+        return `
+          <svg class="ny-toran-unit" viewBox="0 0 110 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="0" y1="1.5" x2="110" y2="1.5" class="ny-top-wire" />
+            <path d="M 0,2 C 26,18 84,18 110,2" class="ny-swag-arc" />
+            <path d="M 3,4 C 28,20 82,20 107,4" class="ny-tinsel-arc" />
+
+            <!-- Peak Golden Star Joint -->
+            <g transform="translate(0, 2.5)">
+              <circle cx="0" cy="0" r="2.8" class="ny-peak-gem" />
+            </g>
+
+            <!-- Left Mini Bulb (Rose Gold) -->
+            <g transform="translate(27, 12)" class="ny-bulb ny-bulb-rose" style="transform-origin: 0px 4px; animation-delay: ${delay2}s;">
+              <circle cx="0" cy="4.5" r="6" class="ny-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.7" ry="3.7" class="ny-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="ny-bulb-core" />
+            </g>
+
+            <!-- Right Mini Bulb (Starlight Silver) -->
+            <g transform="translate(83, 12)" class="ny-bulb ny-bulb-silver" style="transform-origin: 0px 4px; animation-delay: ${delay1}s;">
+              <circle cx="0" cy="4.5" r="6" class="ny-bulb-halo" />
+              <ellipse cx="0" cy="4.5" rx="2.7" ry="3.7" class="ny-bulb-body" />
+              <circle cx="-0.8" cy="3.2" r="1" class="ny-bulb-core" />
+            </g>
+
+            <!-- Trough Hanging Faceted Diamond Ornament -->
+            <g transform="translate(55, 0)">
+              <line x1="0" y1="14" x2="0" y2="23" class="ny-drop-cord" />
+              <g class="ny-charm-sway" style="transform-origin: 0px 23px; animation-delay: ${delay3}s;">
+                <circle cx="0" cy="30.5" r="9.5" class="ny-diamond-halo" />
+                <polygon points="0,23 6.2,30.5 0,38 -6.2,30.5" class="ny-diamond-body" />
+                <line x1="-6.2" y1="30.5" x2="6.2" y2="30.5" stroke="#fde68a" stroke-width="0.9" opacity="0.9"/>
+                <line x1="0" y1="23" x2="-2.2" y2="30.5" stroke="#ffffff" stroke-width="0.7" opacity="0.6"/>
+              </g>
+            </g>
+          </svg>`;
+      }
     }
   };
+
+  function getNewYearLabelYear() {
+    const d = new Date();
+    // In Nov/Dec show the upcoming year (e.g. 2027); Jan-Oct show the current year
+    return d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear();
+  }
 
   // ── Render Dynamic Hanging Toran Garland ──
   let toranResizeTimer = null;
@@ -386,6 +564,43 @@
         }, 120);
       };
       window.addEventListener("resize", window.__xmasToranResizeHandler, { passive: true });
+    }
+  }
+
+  // ── Render Dynamic New Year Starlight & Confetti Garland ──
+  let nyToranResizeTimer = null;
+  function renderNewYearToran(toranEl) {
+    if (!toranEl) return;
+    const unitW = window.innerWidth <= 480 ? 70 : (window.innerWidth <= 768 ? 85 : 110);
+    const count = Math.min(42, Math.max(12, Math.ceil(window.innerWidth / unitW) + 2));
+
+    let track = toranEl.querySelector(".ny-toran-track");
+    if (!track) {
+      track = document.createElement("div");
+      track.className = "ny-toran-track";
+      toranEl.appendChild(track);
+    }
+
+    const currentUnits = track.querySelectorAll(".ny-toran-unit").length;
+    if (currentUnits < count) {
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        html += FESTIVAL_ASSETS.nyToranUnit(i);
+      }
+      track.innerHTML = html;
+    }
+
+    if (!window.__nyToranResizeHandler) {
+      window.__nyToranResizeHandler = () => {
+        clearTimeout(nyToranResizeTimer);
+        nyToranResizeTimer = setTimeout(() => {
+          const t = document.getElementById("nyToranBorder");
+          if (t && document.documentElement.getAttribute("data-festival") === "newyear") {
+            renderNewYearToran(t);
+          }
+        }, 120);
+      };
+      window.addEventListener("resize", window.__nyToranResizeHandler, { passive: true });
     }
   }
 
@@ -718,6 +933,212 @@
     }
   }
 
+  // ── 60fps New Year Metallic Confetti, Starlight & Firework Burst Engine ──
+  class NewYearConfettiEngine {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas && typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
+      this.pieces = [];
+      this.bursts = [];
+      this.animId = null;
+      this.isRunning = false;
+      this.maxPieces = window.innerWidth < 480 ? 22 : (window.innerWidth < 768 ? 34 : 62);
+      this.resizeBound = () => this.resize();
+
+      this.init();
+    }
+
+    init() {
+      if (!this.canvas || !this.ctx) return;
+      this.resize();
+      window.addEventListener("resize", this.resizeBound, { passive: true });
+      this.createPieces();
+      this.start();
+    }
+
+    resize() {
+      if (!this.canvas) return;
+      this.width = this.canvas.width = window.innerWidth;
+      this.height = this.canvas.height = window.innerHeight;
+      this.maxPieces = window.innerWidth < 480 ? 22 : (window.innerWidth < 768 ? 34 : 62);
+    }
+
+    createPieces() {
+      this.pieces = [];
+      for (let i = 0; i < this.maxPieces; i++) {
+        this.pieces.push(this.newPiece(true));
+      }
+    }
+
+    newPiece(randomY = false) {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const darkPalette = ["#fbbf24", "#fde68a", "#e2e8f0", "#f472b6", "#38bdf8", "#a5b4fc", "#ffffff"];
+      const lightPalette = ["#d97706", "#f59e0b", "#4f46e5", "#db2777", "#0284c7", "#64748b", "#eab308"];
+      const palette = isDark ? darkPalette : lightPalette;
+      const h = this.height || window.innerHeight;
+      const roll = Math.random();
+      const shape = roll > 0.72 ? "star" : (roll > 0.36 ? "ribbon" : "dot");
+      return {
+        x: Math.random() * (this.width || window.innerWidth),
+        y: randomY ? Math.random() * h : -14,
+        shape,
+        w: shape === "ribbon" ? Math.random() * 5 + 4 : Math.random() * 2.3 + 1.1,
+        h: shape === "ribbon" ? Math.random() * 2.8 + 2 : Math.random() * 2.3 + 1.1,
+        tilt: Math.random() * Math.PI * 2,
+        tiltSpeed: (Math.random() - 0.5) * 0.08,
+        speedY: Math.random() * 1.35 + 0.65,
+        speedX: (Math.random() - 0.5) * 0.45,
+        swaySpeed: Math.random() * 0.025 + 0.012,
+        swayAngle: Math.random() * Math.PI * 2,
+        opacity: isDark ? (Math.random() * 0.45 + 0.45) : (Math.random() * 0.35 + 0.42),
+        color: palette[Math.floor(Math.random() * palette.length)]
+      };
+    }
+
+    burst(originX, originY) {
+      const colors = ["#fde047", "#fbbf24", "#ffffff", "#38bdf8", "#f472b6", "#a5b4fc", "#fb7185"];
+      for (let i = 0; i < 42; i++) {
+        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.25;
+        const speed = Math.random() * 4.6 + 1.4;
+        this.bursts.push({
+          x: originX,
+          y: originY,
+          radius: Math.random() * 2.6 + 1.1,
+          speedX: Math.cos(angle) * speed,
+          speedY: Math.sin(angle) * speed - 0.4,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.011,
+          isStar: i % 4 === 0,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    drawMiniStar(ctx, x, y, r, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.7);
+      ctx.quadraticCurveTo(r * 0.28, -r * 0.28, r * 1.7, 0);
+      ctx.quadraticCurveTo(r * 0.28, r * 0.28, 0, r * 1.7);
+      ctx.quadraticCurveTo(-r * 0.28, r * 0.28, -r * 1.7, 0);
+      ctx.quadraticCurveTo(-r * 0.28, -r * 0.28, 0, -r * 1.7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    update() {
+      const w = this.width || window.innerWidth;
+      const h = this.height || window.innerHeight;
+
+      for (let i = 0; i < this.pieces.length; i++) {
+        const p = this.pieces[i];
+        p.swayAngle += p.swaySpeed;
+        p.tilt += p.tiltSpeed;
+        p.x += p.speedX + Math.sin(p.swayAngle) * 0.55;
+        p.y += p.speedY;
+
+        if (p.y > h + 16 || p.x < -20 || p.x > w + 20) {
+          if (this.pieces.length > this.maxPieces) {
+            this.pieces.splice(i, 1);
+            i--;
+          } else {
+            this.pieces[i] = this.newPiece(false);
+          }
+        }
+      }
+
+      for (let i = this.bursts.length - 1; i >= 0; i--) {
+        const b = this.bursts[i];
+        b.x += b.speedX;
+        b.y += b.speedY;
+        b.speedX *= 0.985;
+        b.speedY += 0.075;
+        b.life -= b.decay;
+        if (b.life <= 0) {
+          this.bursts.splice(i, 1);
+        }
+      }
+    }
+
+    draw() {
+      if (!this.ctx) return;
+      const w = this.width || window.innerWidth;
+      const h = this.height || window.innerHeight;
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+      this.ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < this.pieces.length; i++) {
+        const p = this.pieces[i];
+        this.ctx.fillStyle = p.color;
+        this.ctx.globalAlpha = p.opacity * (0.7 + Math.sin(p.swayAngle * 2) * 0.3);
+        this.ctx.shadowBlur = isDark ? 6 : 2;
+        this.ctx.shadowColor = p.color;
+
+        if (p.shape === "ribbon") {
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.tilt);
+          // Simulated 3D tumbling flip along X-axis
+          const flip = Math.max(0.22, Math.abs(Math.cos(p.tilt * 1.4)));
+          this.ctx.fillRect(-p.w / 2, (-p.h * flip) / 2, p.w, p.h * flip);
+          this.ctx.restore();
+        } else if (p.shape === "star") {
+          this.drawMiniStar(this.ctx, p.x, p.y, p.w, p.tilt * 0.5);
+        } else {
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.w * 0.85, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < this.bursts.length; i++) {
+        const b = this.bursts[i];
+        this.ctx.fillStyle = b.color;
+        this.ctx.shadowColor = b.color;
+        this.ctx.shadowBlur = 8;
+        this.ctx.globalAlpha = Math.max(0, b.life);
+        if (b.isStar) {
+          this.drawMiniStar(this.ctx, b.x, b.y, b.radius, b.life * 3);
+        } else {
+          this.ctx.beginPath();
+          this.ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      }
+
+      this.ctx.shadowBlur = 0;
+      this.ctx.globalAlpha = 1;
+    }
+
+    start() {
+      if (this.isRunning) return;
+      this.isRunning = true;
+      const loop = () => {
+        if (!this.isRunning) return;
+        this.update();
+        this.draw();
+        this.animId = requestAnimationFrame(loop);
+      };
+      this.animId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.isRunning = false;
+      window.removeEventListener("resize", this.resizeBound);
+      if (this.animId) {
+        cancelAnimationFrame(this.animId);
+        this.animId = null;
+      }
+      if (this.ctx) {
+        this.ctx.clearRect(0, 0, this.width || 300, this.height || 68);
+      }
+    }
+  }
+
   // ── Auto-schedule Window Check (Evaluated with client/visitor timestamp) ──
   function isScheduleActive(config) {
     if (!config || !config.active) return false;
@@ -793,6 +1214,35 @@
     }
   }
 
+  // ── Helper: Tear down New Year DOM elements when switching away ──
+  function cleanupNewYearElements() {
+    const nyLeft = document.getElementById("navNewYearLeft");
+    if (nyLeft) {
+      nyLeft.innerHTML = "";
+      nyLeft.onclick = null;
+      nyLeft.style.display = "none";
+    }
+    const nyPopper = document.getElementById("navNewYearPopperSlot");
+    if (nyPopper) {
+      nyPopper.innerHTML = "";
+      nyPopper.onclick = null;
+      nyPopper.style.display = "none";
+    }
+    const nyPill = document.getElementById("navNewYearPill");
+    if (nyPill) nyPill.style.display = "none";
+    const nyHat = document.getElementById("navLogoPartyHat");
+    if (nyHat) nyHat.remove();
+    const nyToran = document.getElementById("nyToranBorder");
+    if (nyToran) {
+      nyToran.innerHTML = "";
+      nyToran.style.display = "none";
+    }
+    if (window.__nyToranResizeHandler) {
+      window.removeEventListener("resize", window.__nyToranResizeHandler);
+      window.__nyToranResizeHandler = null;
+    }
+  }
+
   function ensureStylesheet() {
     if (!document.querySelector('link[href*="festival-theme.css"]')) {
       const link = document.createElement("link");
@@ -816,6 +1266,7 @@
   // ── Render Active Christmas Theme onto the Navbar ──
   function applyChristmasTheme(data, htmlEl, header) {
     cleanupDiwaliElements();
+    cleanupNewYearElements();
     if (activeParticleEngine && activeParticleType !== "christmas") {
       activeParticleEngine.stop();
       activeParticleEngine = null;
@@ -1002,6 +1453,188 @@
     }
   }
 
+  // ── Render Active New Year Theme onto the Navbar ──
+  function applyNewYearTheme(data, htmlEl, header) {
+    cleanupDiwaliElements();
+    cleanupChristmasElements();
+    if (activeParticleEngine && activeParticleType !== "newyear") {
+      activeParticleEngine.stop();
+      activeParticleEngine = null;
+      activeParticleType = null;
+    }
+
+    ensureStylesheet();
+
+    let canvas = document.getElementById("festivalCanvas");
+    if (!canvas && data.snowfall !== false) {
+      canvas = document.createElement("canvas");
+      canvas.id = "festivalCanvas";
+      canvas.className = "festival-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(canvas);
+    }
+
+    htmlEl.setAttribute("data-festival", "newyear");
+    header.setAttribute("data-festival", "newyear");
+    applyForcedMode(data, htmlEl);
+
+    const brandWrap = header.querySelector(".nav-brand-wrap");
+    const logo = header.querySelector(".nav-logo");
+    const nyYear = getNewYearLabelYear();
+
+    // 1. Left Animated Firework Starburst
+    const showFirework = data.newyearFirework !== false;
+    let nyLeft = document.getElementById("navNewYearLeft");
+    if (showFirework && (brandWrap || logo)) {
+      if (!nyLeft) {
+        nyLeft = document.createElement("div");
+        nyLeft.id = "navNewYearLeft";
+        nyLeft.className = "nav-ny-left";
+        nyLeft.setAttribute("aria-hidden", "true");
+        nyLeft.title = `Happy New Year ${nyYear}! Click for fireworks 🎆`;
+        if (brandWrap) {
+          brandWrap.prepend(nyLeft);
+        } else if (logo && logo.parentNode) {
+          logo.parentNode.insertBefore(nyLeft, logo);
+        }
+      }
+      nyLeft.innerHTML = FESTIVAL_ASSETS.nyFirework;
+      nyLeft.style.display = "flex";
+      nyLeft.onclick = () => {
+        if (activeParticleEngine && typeof activeParticleEngine.burst === "function") {
+          const rect = nyLeft.getBoundingClientRect();
+          activeParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      };
+    } else if (nyLeft) {
+      nyLeft.innerHTML = "";
+      nyLeft.onclick = null;
+      nyLeft.style.display = "none";
+    }
+
+    // 2. Midnight-Gold Party Hat on Logo
+    const showHat = data.newyearHat !== false && data.logoDecor !== false;
+    let nyHat = document.getElementById("navLogoPartyHat");
+    if (showHat && logo) {
+      if (!nyHat) {
+        nyHat = document.createElement("span");
+        nyHat.id = "navLogoPartyHat";
+        nyHat.className = "nav-ny-hat";
+        nyHat.setAttribute("aria-hidden", "true");
+        nyHat.innerHTML = FESTIVAL_ASSETS.nyPartyHat;
+        logo.appendChild(nyHat);
+      }
+      nyHat.style.display = "block";
+    } else if (nyHat) {
+      nyHat.remove();
+    }
+
+    // 3. Happy New Year Greeting Pill (Dynamic year)
+    const showPill = data.newyearPill !== false;
+    let nyPill = document.getElementById("navNewYearPill");
+    if (showPill && (brandWrap || logo)) {
+      if (!nyPill) {
+        nyPill = document.createElement("div");
+        nyPill.id = "navNewYearPill";
+        nyPill.className = "nav-ny-pill";
+        nyPill.setAttribute("aria-label", `Happy New Year ${nyYear}`);
+        nyPill.innerHTML = `
+          <span class="ny-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 1.5C10.9 6 14 9.1 18.5 10C14 10.9 10.9 14 10 18.5C9.1 14 6 10.9 1.5 10C6 9.1 9.1 6 10 1.5Z" fill="#fbbf24"/>
+              <path d="M10 5C10.5 7.7 12.3 9.5 15 10C12.3 10.5 10.5 12.3 10 15C9.5 12.3 7.7 10.5 5 10C7.7 9.5 9.5 7.7 10 5Z" fill="#fef3c7"/>
+              <circle cx="15.8" cy="4.2" r="1.4" fill="#38bdf8"/>
+              <circle cx="4.2" cy="15.8" r="1.2" fill="#f472b6"/>
+            </svg>
+          </span>
+          <span class="ny-badge-text"><span class="badge-prefix ny-badge-script">Happy</span><span class="ny-badge-main">New Year</span><span class="ny-badge-year">${nyYear}</span></span>
+          <span class="ny-badge-spark" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 0.6C6.4 3.4 8.6 5.6 11.4 6C8.6 6.4 6.4 8.6 6 11.4C5.6 8.6 3.4 6.4 0.6 6C3.4 5.6 5.6 3.4 6 0.6Z" fill="currentColor"/>
+            </svg>
+          </span>
+        `;
+        if (brandWrap) {
+          brandWrap.appendChild(nyPill);
+        } else if (logo && logo.parentNode) {
+          logo.parentNode.insertBefore(nyPill, logo.nextSibling);
+        }
+      }
+      nyPill.style.display = "inline-flex";
+    } else if (nyPill) {
+      nyPill.style.display = "none";
+    }
+
+    // 4. Right Interactive Party Popper / Sparkler Fountain
+    const showFountain = data.newyearFountain !== false;
+    const navRight = header.querySelector(".nav-right");
+    let nyPopper = document.getElementById("navNewYearPopperSlot");
+    if (showFountain && navRight) {
+      if (!nyPopper) {
+        nyPopper = document.createElement("div");
+        nyPopper.id = "navNewYearPopperSlot";
+        nyPopper.className = "nav-ny-popper-slot";
+        nyPopper.setAttribute("aria-hidden", "true");
+        nyPopper.title = `Happy New Year ${nyYear}! Click to pop confetti & fireworks 🎉`;
+        navRight.prepend(nyPopper);
+      }
+      nyPopper.innerHTML = FESTIVAL_ASSETS.nyPopper;
+      nyPopper.style.display = "flex";
+      nyPopper.onclick = () => {
+        if (activeParticleEngine && typeof activeParticleEngine.burst === "function") {
+          const rect = nyPopper.getBoundingClientRect();
+          activeParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      };
+    } else if (nyPopper) {
+      nyPopper.innerHTML = "";
+      nyPopper.onclick = null;
+      nyPopper.style.display = "none";
+    }
+
+    // 5. Golden Starlight Garland along bottom edge of navbar
+    const showToran = data.newyearToran !== false;
+    let nyToran = document.getElementById("nyToranBorder");
+    if (showToran) {
+      if (!nyToran) {
+        nyToran = document.createElement("div");
+        nyToran.id = "nyToranBorder";
+        nyToran.className = "ny-toran-border";
+        nyToran.setAttribute("aria-hidden", "true");
+        header.appendChild(nyToran);
+      }
+      nyToran.style.display = "flex";
+      renderNewYearToran(nyToran);
+    } else {
+      if (nyToran) {
+        nyToran.innerHTML = "";
+        nyToran.style.display = "none";
+      }
+      if (window.__nyToranResizeHandler) {
+        window.removeEventListener("resize", window.__nyToranResizeHandler);
+        window.__nyToranResizeHandler = null;
+      }
+    }
+
+    // 6. Start 60fps Metallic Confetti & Starlight Engine (paused once user selects a file)
+    lastAppliedConfig = data;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (canvas && data.snowfall !== false && !prefersReducedMotion && !particlesPausedByFile) {
+      canvas.style.display = "block";
+      if (!activeParticleEngine) {
+        activeParticleEngine = new NewYearConfettiEngine(canvas);
+        activeParticleType = "newyear";
+      }
+    } else {
+      if (activeParticleEngine) {
+        activeParticleEngine.stop();
+        activeParticleEngine = null;
+        activeParticleType = null;
+      }
+      if (canvas) canvas.style.display = "none";
+    }
+  }
+
   // ── Render Active Festival Theme onto the Navbar ──
   function applyTheme(data) {
     if (!data || !data.active || !data.theme || data.theme === "none" || !isScheduleActive(data)) {
@@ -1019,8 +1652,14 @@
       return;
     }
 
-    // Switch cleanly from Christmas if previously active
+    if (data.theme === "newyear") {
+      applyNewYearTheme(data, htmlEl, header);
+      return;
+    }
+
+    // Switch cleanly from Christmas / New Year if previously active
     cleanupChristmasElements();
+    cleanupNewYearElements();
     if (activeParticleEngine && activeParticleType !== "diwali") {
       activeParticleEngine.stop();
       activeParticleEngine = null;
@@ -1201,6 +1840,7 @@
 
     cleanupDiwaliElements();
     cleanupChristmasElements();
+    cleanupNewYearElements();
 
     if (activeParticleEngine) {
       activeParticleEngine.stop();
@@ -1228,17 +1868,36 @@
     if (document.getElementById("festPreviewFloatingBadge")) return;
     const isDefault = (theme === "none" || theme === "default");
     const isXmas = theme === "christmas";
+    const isNewYear = theme === "newyear";
     const label = isDefault
       ? `<span>⚡ <strong>Standard Clean Navbar Preview Active</strong></span>`
       : isXmas
         ? `<span>🎄 <strong>Christmas Festive Preview Active</strong> (Browsing Website)</span>`
-        : `<span>🪔 <strong>Diwali Festive Preview Active</strong> (Browsing Website)</span>`;
-    const badgeBg = isXmas ? "#0b1a16" : "#120a0e";
-    const borderCol = isXmas ? "rgba(34, 197, 94, 0.6)" : "rgba(255, 179, 0, 0.6)";
-    const shadowCol = isXmas ? "rgba(22, 163, 74, 0.35)" : "rgba(255, 145, 0, 0.35)";
-    const btnBg = isXmas ? "rgba(220, 38, 38, 0.25)" : "rgba(255, 179, 0, 0.25)";
-    const btnBorder = isXmas ? "rgba(248, 113, 113, 0.55)" : "rgba(255, 179, 0, 0.5)";
-    const btnText = isXmas ? "#fecaca" : "#ffeb3b";
+        : isNewYear
+          ? `<span>🎆 <strong>New Year ${getNewYearLabelYear()} Preview Active</strong> (Browsing Website)</span>`
+          : `<span>🪔 <strong>Diwali Festive Preview Active</strong> (Browsing Website)</span>`;
+    const badgeBg = isXmas ? "#0b1a16" : (isNewYear ? "#0f1029" : "#120a0e");
+    const borderCol = isXmas
+      ? "rgba(34, 197, 94, 0.6)"
+      : isNewYear
+        ? "rgba(251, 191, 36, 0.65)"
+        : "rgba(255, 179, 0, 0.6)";
+    const shadowCol = isXmas
+      ? "rgba(22, 163, 74, 0.35)"
+      : isNewYear
+        ? "rgba(79, 70, 229, 0.4)"
+        : "rgba(255, 145, 0, 0.35)";
+    const btnBg = isXmas
+      ? "rgba(220, 38, 38, 0.25)"
+      : isNewYear
+        ? "rgba(251, 191, 36, 0.2)"
+        : "rgba(255, 179, 0, 0.25)";
+    const btnBorder = isXmas
+      ? "rgba(248, 113, 113, 0.55)"
+      : isNewYear
+        ? "rgba(253, 224, 71, 0.55)"
+        : "rgba(255, 179, 0, 0.5)";
+    const btnText = isXmas ? "#fecaca" : (isNewYear ? "#fef08a" : "#ffeb3b");
     const badge = document.createElement("div");
     badge.id = "festPreviewFloatingBadge";
     badge.innerHTML = `
@@ -1285,6 +1944,11 @@
         xmasGift: true,
         xmasToran: true,
         xmasPill: true,
+        newyearHat: true,
+        newyearFirework: true,
+        newyearFountain: true,
+        newyearToran: true,
+        newyearPill: true,
         initialThemeMode: "dark"
       };
 
@@ -1350,6 +2014,11 @@
         xmasGift: true,
         xmasToran: true,
         xmasPill: true,
+        newyearHat: true,
+        newyearFirework: true,
+        newyearFountain: true,
+        newyearToran: true,
+        newyearPill: true,
         initialThemeMode: "dark"
       };
       try {
