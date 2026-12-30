@@ -24,7 +24,7 @@
  * visit - see the activate handler below.
  */
 
-const CACHE_VERSION = "v157";
+const CACHE_VERSION = "v158";
 
 const CACHE_PREFIX = "pdfmaster-";
 
@@ -94,6 +94,7 @@ const PRECACHE_URLS = [
   "/blog/css/pdf-password-remover-online-guide.css",
   "/blog/css/pdf-to-image-quality-guide.css",
   "/blog/css/photo-to-pdf-mobile-guide.css",
+  "/blog/css/remove-shadows-from-document-photos-scan-pdf.css",
   "/blog/js/convert-handwritten-notes.js",
   "/blog/js/how-pdfmaster-keeps-your-documents-private.js",
   "/blog/js/how-to-add-page-numbers-to-pdf-without-cover-page.js",
@@ -104,6 +105,7 @@ const PRECACHE_URLS = [
   "/blog/js/pdf-password-remover-online-guide.js",
   "/blog/js/pdf-to-image-quality-guide.js",
   "/blog/js/photo-to-pdf-mobile-guide.js",
+  "/blog/js/remove-shadows-from-document-photos-scan-pdf.js",
   "/blog/script.js",
   "/blog/style.css",
   "/css/404.css",
