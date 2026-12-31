@@ -13,7 +13,6 @@ Allow: /
 User-agent: *
 Disallow: /404.html
 Disallow: /thank-you.html
-Disallow: /vercel.json
 Disallow: /README.md
 Disallow: /CNAME
 Disallow: /_redirects
