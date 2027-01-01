@@ -577,16 +577,27 @@
     }
   }
 
-  // 1. Initial Page View Tracking
-  if (isFirstVisitForTab) {
-    var startPayload = buildPayload("start");
-    startPayload.isFirst = true;
-    dispatchPayload(startPayload, false);
-  } else {
-    // Navigated to a new page within same tab: dispatch start with same session ID
-    var resumePayload = buildPayload("start");
-    resumePayload.isTabResume = true;
-    dispatchPayload(resumePayload, false);
+  // 1. Initial Page View Tracking (only log after visitor stays > 5 seconds)
+  var MIN_PAGEVIEW_DURATION_MS = 5000;
+  var hasLoggedStart = false;
+  var startTimer = null;
+
+  function sendStartIfEligible() {
+    if (hasLoggedStart || isClosed) return;
+    hasLoggedStart = true;
+    if (startTimer) {
+      clearTimeout(startTimer);
+      startTimer = null;
+    }
+    var payload = buildPayload("start");
+    if (isFirstVisitForTab) {
+      payload.isFirst = true;
+    } else {
+      // Navigated to a new page within same tab: dispatch start with same session ID
+      payload.isTabResume = true;
+    }
+    dispatchPayload(payload, false);
+    scheduleNextPulse();
   }
 
   // 2. Adaptive Engagement Milestone Pulses
@@ -597,7 +608,7 @@
   var PERIODIC_PULSE_INTERVAL_MS = 45000;
 
   function sendEngagementPulse() {
-    if (isClosed) return;
+    if (isClosed || !hasLoggedStart) return;
     // Only send pulse if tab is visible and visitor is active (saves KV writes and bandwidth)
     if (isTabVisible && isUserActive) {
       dispatchPayload(buildPayload("pulse"), false);
@@ -606,7 +617,7 @@
   }
 
   function scheduleNextPulse() {
-    if (isClosed) return;
+    if (isClosed || !hasLoggedStart) return;
     if (pulseTimer) clearTimeout(pulseTimer);
 
     var delay = PERIODIC_PULSE_INTERVAL_MS;
@@ -620,14 +631,15 @@
     }, delay);
   }
 
-  scheduleNextPulse();
+  startTimer = setTimeout(sendStartIfEligible, MIN_PAGEVIEW_DURATION_MS + 50);
 
   // 3. W3C Page Lifecycle & Visibility Event Handlers
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") {
-      // Tab hidden / minimized: commit engagement time and flush beacon
+      // Tab hidden / minimized: commit engagement time and flush beacon only if > 5s
       isTabVisible = false;
       commitEngagementWindow();
+      if (!hasLoggedStart) return;
       dispatchPayload(
         buildPayload("pulse", { eventType: "visibility_hidden" }),
         true,
@@ -639,6 +651,7 @@
       lastUserActivityTime = Date.now();
       isUserActive = true;
       engagementWindowStart = Date.now();
+      if (!hasLoggedStart) return;
       dispatchPayload(
         buildPayload("pulse", { eventType: "visibility_visible" }),
         false,
@@ -660,6 +673,10 @@
     if (isClosed) return;
     isClosed = true;
 
+    if (startTimer) {
+      clearTimeout(startTimer);
+      startTimer = null;
+    }
     if (pulseTimer) {
       clearTimeout(pulseTimer);
       pulseTimer = null;
@@ -670,6 +687,9 @@
     }
 
     commitEngagementWindow();
+    if (!hasLoggedStart) {
+      return;
+    }
     dispatchPayload(
       buildPayload("close", {
         closedReason: reason || "pagehide",
